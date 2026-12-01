@@ -41,31 +41,21 @@ Se empaqueta en una imagen Docker que GitHub compila automáticamente (`ghcr.io/
 La app corre en `127.0.0.1:3030` (W Finance usa el 3020) y Nginx la publica con HTTPS en
 `reservas.gltechsolutions.com` (cambie el subdominio si quiere otro, también en `APP_URL`).
 
-1. **DNS:** cree un registro `A` para `reservas.gltechsolutions.com` con la IP del servidor.
-2. **Base de datos** (una sola vez; cambie la clave en el archivo antes):
-   ```bash
-   sudo mysql < deploy/crear-base-de-datos.sql
-   ```
-3. **Configuración:**
+1. **DNS:** cree un registro `A` para `reservas.gltechsolutions.com` (o el nombre que elija) con la IP del servidor.
+2. **Unir el PR a `main`:** GitHub compila la imagen. Como el repositorio es privado, el servidor necesita haber hecho
+   `docker login ghcr.io -u gonzalezlot-arch` con un token que tenga `read:packages` (si ya lo hizo para W Finance, sirve el mismo).
+3. **Instalar** (un solo bloque; pide su correo, una contraseña para el superadministrador y, si no la encuentra en W Finance, la clave del correo):
    ```bash
    sudo mkdir -p /opt/reservas && cd /opt/reservas
-   # copie aquí docker-compose.yml y .env.example
-   cp .env.example .env && chmod 600 .env && nano .env   # complete DATABASE_URL, SESSION_SECRET, ADMIN_PASSWORD y SMTP_PASS
+   sudo docker pull ghcr.io/gonzalezlot-arch/apps_reservas:latest
+   sudo docker run --rm --entrypoint tar ghcr.io/gonzalezlot-arch/apps_reservas:latest -C /app -c deploy docker-compose.yml | sudo tar -x
+   sudo sh deploy/instalar-servidor.sh reservas.gltechsolutions.com
    ```
-4. **Arrancar** (GitHub ya compiló la imagen; como el repositorio es privado, el servidor necesita
-   `docker login ghcr.io -u gonzalezlot-arch` con un token que tenga `read:packages`; si ya lo hizo para W Finance, sirve el mismo):
-   ```bash
-   docker compose pull && docker compose up -d
-   curl http://127.0.0.1:3030/api/salud     # debe responder {"ok":true}
-   ```
-   Al arrancar, la app crea las tablas y el superadministrador.
-5. **HTTPS con Nginx:**
-   ```bash
-   sudo cp deploy/nginx-reservas.conf /etc/nginx/sites-available/reservas.gltechsolutions.com
-   sudo ln -s /etc/nginx/sites-available/reservas.gltechsolutions.com /etc/nginx/sites-enabled/
-   sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx -d reservas.gltechsolutions.com
-   ```
+   El instalador crea la base `reservas` con su propio usuario y una clave aleatoria, escribe el `.env` (permiso 600),
+   arranca la app, configura Nginx y HTTPS con Certbot e instala la actualización automática. Se puede volver a ejecutar sin problema.
+
+Pasos a mano equivalentes: `deploy/crear-base-de-datos.sql`, `.env.example` → `.env`, `docker compose up -d`,
+`deploy/nginx-reservas.conf` + `certbot --nginx -d <dominio>` y `sudo sh deploy/auto/instalar.sh`.
 
 **Actualizar a mano:** `cd /opt/reservas && docker compose pull && docker compose up -d`.
 

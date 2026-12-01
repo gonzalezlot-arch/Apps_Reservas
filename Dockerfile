@@ -33,6 +33,9 @@ COPY --from=build /app/node_modules/bcryptjs ./node_modules/bcryptjs
 # Prisma CLI para aplicar migraciones al arrancar
 COPY --from=cli /cli/node_modules /opt/prisma-cli/node_modules
 COPY docker-entrypoint.sh ./
+# Archivos de instalación del servidor (se extraen de la imagen; ver README)
+COPY deploy ./deploy
+COPY docker-compose.yml ./
 RUN chmod +x docker-entrypoint.sh && chown -R node:node /app /opt/prisma-cli
 USER node
 EXPOSE 3000
