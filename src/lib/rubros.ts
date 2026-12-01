@@ -55,5 +55,5 @@ export function rubro(tipo: string | null | undefined): Rubro {
   return RUBROS[tipo ?? ""] ?? RUBROS.otro;
 }
 
-export const COLORES = ["#00A86B", "#E8467C", "#3D7CFF", "#E9A23B", "#8A5CF6", "#0FB5C9", "#E8590C", "#2F9E44"];
+export const COLORES = ["#00A878", "#E8467C", "#3D7CFF", "#E9A23B", "#8A5CF6", "#0FB5C9", "#E8590C", "#2F9E44"];
 export const colorServicio = (i: number) => COLORES[((i % COLORES.length) + COLORES.length) % COLORES.length];

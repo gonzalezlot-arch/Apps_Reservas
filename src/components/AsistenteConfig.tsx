@@ -33,7 +33,7 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
       <ol className="my-5 flex flex-wrap gap-2">
         {PASOS.map((p, i) => (
           <li key={p} className={`flex items-center gap-2 rounded-full border-2 py-1 pl-1 pr-3 text-sm font-bold ${i === paso ? "border-marca-oscuro text-marca-oscuro" : "border-slate-200 text-slate-500"}`}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${i < paso ? "bg-[#00A86B] text-[#04140D]" : i === paso ? "bg-marca-oscuro text-white dark:text-[#04140D]" : "bg-slate-100"}`}>{i < paso ? "✓" : i + 1}</span>{p}
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${i < paso ? "bg-esmeralda text-bosque" : i === paso ? "bg-marca-oscuro text-white dark:text-bosque" : "bg-slate-100"}`}>{i < paso ? "✓" : i + 1}</span>{p}
           </li>
         ))}
       </ol>
@@ -72,7 +72,7 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
         <div className="flex flex-wrap gap-2">
           {paso > 0 && <button type="button" className="btn-sec" onClick={() => { setError(""); setPaso(paso - 1); }}>Atrás</button>}
           {paso < 3 ? <button type="button" className="btn" onClick={siguiente}>Siguiente</button>
-            : <button className="btn" disabled={pendiente}>{pendiente ? "Guardando…" : "Terminar y obtener mi link"}</button>}
+            : <button className="btn-coral" disabled={pendiente}>{pendiente ? "Guardando…" : "Terminar y obtener mi link"}</button>}
         </div>
       </form>
     </div>

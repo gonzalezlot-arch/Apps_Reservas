@@ -4,14 +4,14 @@ import { cookies } from "next/headers";
 import { RegistrarSW } from "@/components/RegistrarSW";
 
 export const metadata: Metadata = {
-  title: { default: "Reservas", template: "%s · Reservas" },
-  description: "Agenda de reservas para barberías, peluquerías, consultorios, canchas y más",
+  title: { default: "W Reserve", template: "%s · W Reserve" },
+  description: "W Reserve · Agenda de reservas para barberías, peluquerías, consultorios, canchas y más",
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/icon.svg" },
-  appleWebApp: { capable: true, title: "Reservas", statusBarStyle: "default" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon-32.png", sizes: "32x32" }], apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "W Reserve", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#00804F", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0A3B2E", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const oscuro = (await cookies()).get("tema")?.value === "oscuro";

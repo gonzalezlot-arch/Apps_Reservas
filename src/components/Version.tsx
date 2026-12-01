@@ -3,7 +3,7 @@ import { COMMIT, textoVersion } from "@/lib/version";
 export function Version({ className = "" }: { className?: string }) {
   return (
     <p className={`text-center text-xs text-slate-400 ${className}`} title={COMMIT ? `Compilación ${COMMIT}` : undefined}>
-      Reservas · {textoVersion()}
+      W Reserve · {textoVersion()}
     </p>
   );
 }

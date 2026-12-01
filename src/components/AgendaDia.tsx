@@ -50,12 +50,12 @@ export function AgendaDia(p: Props) {
             <Link href="/" className="btn-sec">Hoy</Link>
             <Link href={`/?fecha=${sumarDias(p.fecha, 1)}`} className="btn-sec !px-3" aria-label="Día siguiente">›</Link>
             <input type="date" value={p.fecha} onChange={(e) => e.target.value && router.push(`/?fecha=${e.target.value}`)} className="campo !mt-0 !w-auto" aria-label="Elegir fecha" />
-            <button type="button" className="btn ml-auto sm:ml-2" onClick={() => setModal({ tipo: "nueva" })}>+ Nueva reserva</button>
+            <button type="button" className="btn-coral ml-auto sm:ml-2" onClick={() => setModal({ tipo: "nueva" })}>+ Nueva reserva</button>
           </div>
           <div className="mt-3 grid max-w-xl grid-cols-7 gap-1">
             {p.semana.map((d) => (
               <Link key={d.fecha} href={`/?fecha=${d.fecha}`} aria-current={d.fecha === p.fecha ? "date" : undefined}
-                className={`rounded-lg border-2 py-1 text-center leading-tight ${d.fecha === p.fecha ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-[#04140D]" : d.fecha === p.hoy ? "border-marca bg-white" : "border-slate-200 bg-white"}`}>
+                className={`rounded-lg border-2 py-1 text-center leading-tight ${d.fecha === p.fecha ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-bosque" : d.fecha === p.hoy ? "border-marca bg-white" : "border-slate-200 bg-white"}`}>
                 <span className="block text-xs opacity-70">{DIAS_CORTOS[diaSemana(d.fecha)]}</span>
                 <b className="block text-lg">{Number(d.fecha.slice(8))}</b>
                 <span className="block min-h-4 text-xs font-bold">{d.n ? `${d.n} res.` : ""}</span>

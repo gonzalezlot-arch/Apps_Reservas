@@ -7,15 +7,15 @@ type C = { nombre: string; tipoNombre: string; direccion: string | null; telefon
 export function CabeceraPublica({ c }: { c: C }) {
   const wa = numeroWhatsApp(c.whatsapp);
   return (
-    <header className="bg-[#00A86B] px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-[#04140D]">
+    <header className="bg-bosque px-4 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white">
       <div className="mx-auto flex max-w-5xl items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{c.nombre}</h1>
           <p className="mt-1 text-sm font-medium opacity-80">{c.tipoNombre}{c.direccion ? ` · ${c.direccion}` : ""}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="hidden rounded-lg bg-[#04140D] px-4 py-2.5 text-sm font-bold text-white sm:inline-flex">Escribir por WhatsApp</a>}
-          <BotonTema className="hover:!bg-white/30" />
+          {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener" className="hidden rounded-lg bg-coral px-4 py-2.5 text-sm font-bold text-bosque sm:inline-flex">Escribir por WhatsApp</a>}
+          <BotonTema className="hover:!bg-white/10" />
         </div>
       </div>
     </header>

@@ -29,7 +29,7 @@ export function NavSuperior({ superadmin }: { superadmin: boolean }) {
         const a = activo(path, i.href);
         return (
           <Link key={i.href} href={i.href} aria-current={a ? "page" : undefined}
-            className={`rounded-lg px-3 py-2 text-sm font-bold ${a ? "bg-white text-marca-oscuro" : "text-[#04140D] hover:bg-white/30"}`}>
+            className={`rounded-lg px-3 py-2 text-sm font-bold ${a ? "bg-white text-bosque dark:bg-fondo dark:text-white" : "text-white/85 hover:bg-white/10"}`}>
             {i.texto}
           </Link>
         );

@@ -4,22 +4,26 @@
 
 @theme {
   --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --color-marca: #00804F;
-  --color-marca-oscuro: #04140D;
-  --color-rosa: #FFD6E0;
-  --color-rosa-texto: #8A1F3D;
-  --color-fondo: #F5F8F6;
+  /* Identidad W Reserve: Bosque #0A3B2E · Esmeralda #00A878 · Coral #FF6F61 · Coral claro #FFE3DF · Neblina #F4F7F5 */
+  --color-bosque: #0A3B2E;
+  --color-esmeralda: #00A878;
+  --color-coral: #FF6F61;
+  --color-marca: #007A57;
+  --color-marca-oscuro: #0A3B2E;
+  --color-rosa: #FFE3DF;
+  --color-rosa-texto: #A3362B;
+  --color-fondo: #F4F7F5;
 }
 
 /* Modo oscuro: se invierten los colores base; los componentes no cambian. */
 .dark {
   color-scheme: dark;
-  --color-fondo: #04140D;
-  --color-white: #0A2219;
-  --color-marca: #3FD69A;
+  --color-fondo: #05231B;
+  --color-white: #0A2E24;
+  --color-marca: #3FD6A6;
   --color-marca-oscuro: #E6F2EC;
-  --color-rosa: #4A2430;
-  --color-rosa-texto: #FFC2D1;
+  --color-rosa: #4A2420;
+  --color-rosa-texto: #FFC4BC;
   --color-slate-50: #0C261C;
   --color-slate-100: #123226;
   --color-slate-200: #1C3A2D;
@@ -48,7 +52,8 @@ body { @apply bg-fondo text-slate-900 antialiased; }
 input[type="date"].campo, input[type="time"].campo { -webkit-appearance: none; appearance: none; min-height: 2.625rem; }
 .tarjeta { @apply rounded-xl border border-slate-200 bg-white p-4; }
 .btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-marca-oscuro px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50; }
-.dark .btn { @apply text-[#04140D]; }
+.dark .btn { @apply text-bosque; }
+.btn-coral { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-coral px-4 py-2 text-sm font-bold text-bosque hover:brightness-95 disabled:opacity-50; }
 .btn-sec { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50; }
 .btn-rosa { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rosa px-4 py-2 text-sm font-bold text-rosa-texto hover:opacity-90 disabled:opacity-50; }
 .campo { @apply mt-1 block w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-base focus:border-marca focus:outline-none; }

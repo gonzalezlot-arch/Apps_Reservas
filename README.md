@@ -1,10 +1,10 @@
-# Reservas · Agenda multicomercio
+# W Reserve · Agenda de reservas multicomercio
 
 App web de reservas para cualquier tipo de comercio: barberías, peluquerías, estéticas, odontología,
 consultorios médicos, canchas de fútbol y otros. Funciona en el computador y en el celular
 (se puede instalar en la pantalla de inicio desde el navegador).
 
-Usa la misma infraestructura que W Finance (mismo servidor EC2, MySQL, Nginx y actualización automática),
+Es la app hermana de W Finance: usa la misma infraestructura (mismo servidor EC2, MySQL, Nginx y actualización automática),
 pero con **base de datos, usuario de MySQL, puerto y subdominio propios**.
 
 ## Cómo funciona

@@ -12,7 +12,7 @@ export function EditorHorario({ valor }: { valor: DiaHorario[] }) {
         return (
           <div key={d} className="contents">
             <label className="col-span-2 flex items-center gap-2 pt-2 font-bold sm:col-span-1 sm:pt-0">
-              <input type="checkbox" name={`h${d}_on`} defaultChecked={h.abierto} className="h-5 w-5 accent-[#00804F]" />
+              <input type="checkbox" name={`h${d}_on`} defaultChecked={h.abierto} className="h-5 w-5 accent-[#00A878]" />
               {DIAS[d][0].toUpperCase() + DIAS[d].slice(1)}
             </label>
             <label className="text-xs text-slate-500">Abre<input type="time" name={`h${d}_desde`} defaultValue={h.desde} className="campo !mt-0.5" /></label>

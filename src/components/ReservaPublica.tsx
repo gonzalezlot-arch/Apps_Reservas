@@ -70,7 +70,7 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
           <div className="flex flex-wrap gap-2">
             {[{ id: 0, nombre: "Cualquiera disponible" }, ...recs].map((r) => (
               <button key={r.id} type="button" onClick={() => { setRecursoId(r.id); setInicio(null); }} aria-pressed={recursoId === r.id}
-                className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${recursoId === r.id ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-[#04140D]" : "border-slate-200 bg-white"}`}>{r.nombre}</button>
+                className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold ${recursoId === r.id ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-bosque" : "border-slate-200 bg-white"}`}>{r.nombre}</button>
             ))}
           </div>
         </section>
@@ -84,7 +84,7 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
               const abierto = p.diasAbiertos.includes(diaSemana(d));
               return (
                 <button key={d} type="button" disabled={!abierto} onClick={() => { setFecha(d); setInicio(null); }} aria-pressed={d === fecha}
-                  className={`w-16 shrink-0 rounded-xl border-2 py-1.5 text-center leading-tight disabled:opacity-40 ${d === fecha ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-[#04140D]" : "border-slate-200 bg-white"}`}>
+                  className={`w-16 shrink-0 rounded-xl border-2 py-1.5 text-center leading-tight disabled:opacity-40 ${d === fecha ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-bosque" : "border-slate-200 bg-white"}`}>
                   <span className="block text-xs opacity-75">{d === p.hoy ? "Hoy" : DIAS_CORTOS[diaSemana(d)]}</span>
                   <b className="block text-lg">{Number(d.slice(8))}</b>
                   <span className="block text-[11px] opacity-75">{abierto ? "" : "cerrado"}</span>
@@ -98,7 +98,7 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
               <div className="grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-1.5">
                 {libres.map((m) => (
                   <button key={m} type="button" onClick={() => setInicio(m)} aria-pressed={inicio === m}
-                    className={`min-h-11 rounded-lg border-2 font-bold tabular-nums ${inicio === m ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-[#04140D]" : "border-slate-200 bg-white hover:border-slate-300"}`}>{aHora(m)}</button>
+                    className={`min-h-11 rounded-lg border-2 font-bold tabular-nums ${inicio === m ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-bosque" : "border-slate-200 bg-white hover:border-slate-300"}`}>{aHora(m)}</button>
                 ))}
               </div>
             ) : <p className="rounded-lg bg-white p-3 text-sm">No quedan horarios libres este día. Prueba otro.</p>}
@@ -119,7 +119,7 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
             {/* Campo trampa: las personas no lo ven; los robots lo llenan */}
             <input name="web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             {error && <p className="text-sm font-medium text-red-600">{error}</p>}
-            <button className="btn w-full sm:w-auto" disabled={pendiente}>{pendiente ? "Reservando…" : "Confirmar reserva"}</button>
+            <button className="btn-coral w-full sm:w-auto" disabled={pendiente}>{pendiente ? "Reservando…" : "Confirmar reserva"}</button>
           </form>
         </section>
       )}

@@ -1,11 +1,16 @@
 {
-  "name": "Reservas",
-  "short_name": "Reservas",
+  "name": "W Reserve",
+  "short_name": "W Reserve",
   "description": "Agenda de reservas para comercios",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F8F6",
-  "theme_color": "#00804F",
+  "background_color": "#F4F7F5",
+  "theme_color": "#0A3B2E",
   "lang": "es-CO",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }

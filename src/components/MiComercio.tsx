@@ -11,7 +11,7 @@ export function LinkPublico({ url, nuevo, nombre }: { url: string; nuevo: boolea
   const [copiado, setCopiado] = useState(false);
   const wa = `https://wa.me/?text=${encodeURIComponent(`Reserva tu turno en ${nombre}: ${url}`)}`;
   return (
-    <section className={`rounded-xl bg-rosa p-4 text-rosa-texto ${nuevo ? "ring-4 ring-[#00A86B]" : ""}`}>
+    <section className={`rounded-xl bg-rosa p-4 text-rosa-texto ${nuevo ? "ring-4 ring-esmeralda" : ""}`}>
       <h2 className="text-lg font-extrabold">{nuevo ? "¡Listo! Este es tu link de reservas" : "Link de reservas para tus clientes"}</h2>
       <p className="mb-3 text-sm">Compártelo por WhatsApp, Instagram o donde quieras. Quien lo abre ve solo tu comercio: servicios, horarios libres y contacto.</p>
       <div className="flex flex-wrap items-center gap-2">
@@ -137,7 +137,7 @@ function FilaRecurso({ r, servicios, etiqueta }: { r?: Recurso; servicios: Servi
         <div className="flex flex-wrap gap-1.5">
           {servicios.map((s) => (
             <label key={s.id} className="flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-slate-200 px-2.5 py-1 text-xs font-bold has-[:checked]:border-marca has-[:checked]:bg-emerald-100">
-              <input type="checkbox" name="servicios" value={s.id} defaultChecked={r?.servicios.includes(s.id)} className="accent-[#00804F]" />
+              <input type="checkbox" name="servicios" value={s.id} defaultChecked={r?.servicios.includes(s.id)} className="accent-[#00A878]" />
               <span className="h-2.5 w-2.5 rounded-sm" style={{ background: colorServicio(s.color) }} />{s.nombre}
             </label>
           ))}

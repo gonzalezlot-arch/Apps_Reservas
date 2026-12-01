@@ -75,7 +75,7 @@ export function FormReserva(p: {
             <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5">
               {libres.map((m) => (
                 <button type="button" key={m} onClick={() => { setInicio(m); setAviso(""); }} aria-pressed={inicio === m}
-                  className={`min-h-10 rounded-lg border-2 text-sm font-bold tabular-nums ${inicio === m ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-[#04140D]" : "border-slate-200 bg-white hover:border-slate-300"}`}>{aHora(m)}</button>
+                  className={`min-h-10 rounded-lg border-2 text-sm font-bold tabular-nums ${inicio === m ? "border-marca-oscuro bg-marca-oscuro text-white dark:text-bosque" : "border-slate-200 bg-white hover:border-slate-300"}`}>{aHora(m)}</button>
               ))}
             </div>
           ) : <p className="mt-1 rounded-lg bg-slate-50 p-3 text-sm">No hay horarios libres ese día para este servicio.</p>}
@@ -87,7 +87,7 @@ export function FormReserva(p: {
       </div>
       <label className="etiqueta">Nota (opcional)<input name="nota" defaultValue={r0?.nota ?? ""} maxLength={300} className="campo" /></label>
       <Resultado estado={estado} />
-      <button className="btn w-full sm:w-auto" disabled={pendiente || inicio === null}>{pendiente ? "Guardando…" : r0 ? "Guardar nuevo horario" : "Confirmar reserva"}</button>
+      <button className="btn-coral w-full sm:w-auto" disabled={pendiente || inicio === null}>{pendiente ? "Guardando…" : r0 ? "Guardar nuevo horario" : "Confirmar reserva"}</button>
     </form>
   );
 }

@@ -15,7 +15,7 @@ async function comercio(slug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const c = await comercio((await params).slug);
-  return { title: c ? `Reservar en ${c.nombre}` : "Reservas", description: c ? `Reserva tu turno en ${c.nombre} en línea` : undefined };
+  return { title: c ? `Reservar en ${c.nombre}` : "W Reserve", description: c ? `Reserva tu turno en ${c.nombre} en línea` : undefined };
 }
 
 export default async function PaginaPublica({ params }: { params: Promise<{ slug: string }> }) {
