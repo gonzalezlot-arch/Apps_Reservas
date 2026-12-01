@@ -1,0 +1,59 @@
+import nodemailer from "nodemailer";
+
+// Configuración SMTP solo por variables de entorno del servidor (nunca en el código).
+function transporte() {
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!host || !user || !pass) return null;
+  const port = Number(process.env.SMTP_PORT || 465);
+  return nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 15_000, greetingTimeout: 15_000 });
+}
+
+export function urlApp() {
+  return (process.env.APP_URL || "https://reservas.gltechsolutions.com").replace(/\/$/, "");
+}
+
+export const NOMBRE_APP = process.env.NOMBRE_APP || "Reservas";
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+async function enviar(para: string, asunto: string, texto: string, cuerpoHtml: string): Promise<string | null> {
+  const t = transporte();
+  if (!t) return "el envío de correos no está configurado en el servidor";
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#0b0b0b">
+  <div style="background:#00804F;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-size:20px;font-weight:bold">${esc(NOMBRE_APP)}</div>
+  <div style="border:1px solid #e3e8e5;border-top:0;padding:20px;border-radius:0 0 12px 12px">${cuerpoHtml}</div></div>`;
+  try {
+    await t.sendMail({ from: process.env.SMTP_FROM || `${NOMBRE_APP} <${process.env.SMTP_USER}>`, to: para, subject: asunto, text: texto, html });
+    return null;
+  } catch (e) {
+    console.error("Error enviando correo:", (e as Error).message);
+    return "el servidor de correo no respondió o rechazó el envío";
+  }
+}
+
+/** Clave temporal para un administrador nuevo o que la pidió de nuevo. Devuelve null si salió bien o el motivo del error. */
+export async function enviarClaveTemporal(p: { para: string; nombre: string; usuario: string; clave: string; esNueva: boolean; comercio?: string | null }) {
+  const url = urlApp();
+  const asunto = p.esNueva ? `Tu acceso a ${NOMBRE_APP}${p.comercio ? ` para ${p.comercio}` : ""}` : `Nueva clave temporal de ${NOMBRE_APP}`;
+  const intro = p.esNueva
+    ? `Se creó tu cuenta para administrar las reservas${p.comercio ? ` de ${p.comercio}` : ""}. Al entrar vas a configurar el tipo de comercio, el nombre, los horarios y los datos de contacto; después recibes el link para que tus clientes reserven.`
+    : `Se generó una nueva clave temporal para tu cuenta de ${NOMBRE_APP}.`;
+  const texto = `Hola ${p.nombre},\n\n${intro}\n\nDirección: ${url}\nUsuario: ${p.usuario}\nClave temporal: ${p.clave}\n\nAl ingresar te pedirá crear tu propia contraseña.\n\n${NOMBRE_APP}`;
+  const html = `<p>Hola ${esc(p.nombre)},</p><p>${esc(intro)}</p>
+    <p style="margin:16px 0"><b>Usuario:</b> ${esc(p.usuario)}<br><b>Clave temporal:</b> <span style="font-family:monospace;font-size:18px;background:#f1f5f3;padding:2px 6px;border-radius:4px">${esc(p.clave)}</span></p>
+    <p><a href="${url}/login" style="display:inline-block;background:#00804F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ingresar</a></p>
+    <p style="color:#5b6660;font-size:13px">Al ingresar te pedirá crear tu propia contraseña. Si no esperabas este correo, ignóralo.</p>`;
+  return enviar(p.para, asunto, texto, html);
+}
+
+/** Confirmación al cliente que reservó (solo si dejó correo). */
+export async function enviarConfirmacionReserva(p: { para: string; cliente: string; comercio: string; cuando: string; servicio: string; recurso: string; link: string }) {
+  const asunto = `Reserva confirmada en ${p.comercio}`;
+  const texto = `Hola ${p.cliente},\n\nTu reserva en ${p.comercio} quedó confirmada.\n\nCuándo: ${p.cuando}\nServicio: ${p.servicio}\nCon: ${p.recurso}\n\nVer o cancelar: ${p.link}`;
+  const html = `<p>Hola ${esc(p.cliente)},</p><p>Tu reserva en <b>${esc(p.comercio)}</b> quedó confirmada.</p>
+    <p><b>Cuándo:</b> ${esc(p.cuando)}<br><b>Servicio:</b> ${esc(p.servicio)}<br><b>Con:</b> ${esc(p.recurso)}</p>
+    <p><a href="${esc(p.link)}" style="display:inline-block;background:#00804F;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ver o cancelar mi reserva</a></p>`;
+  return enviar(p.para, asunto, texto, html);
+}

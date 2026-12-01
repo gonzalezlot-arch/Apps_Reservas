@@ -1,0 +1,19 @@
+# App de reservas en el mismo servidor EC2 que W Finance.
+# Escucha solo en 127.0.0.1:3030; Nginx del servidor la publica con HTTPS (deploy/nginx-reservas.conf).
+services:
+  app:
+    image: ghcr.io/gonzalezlot-arch/apps_reservas:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3030"
+      HOSTNAME: 127.0.0.1
+      COOKIE_SECURE: "true"
+    # Red del servidor: así la app llega a MySQL instalado en el mismo EC2 (127.0.0.1:3306)
+    network_mode: host
+    # Servidor compartido (t3.micro): tope de memoria para no afectar a W Finance ni a las otras apps
+    mem_limit: 300m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

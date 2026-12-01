@@ -1,0 +1,62 @@
+# Compila la imagen Docker en GitHub (el servidor t3.micro no tiene memoria para compilar)
+# y la publica en GitHub Container Registry: ghcr.io/gonzalezlot-arch/apps_reservas
+name: Pruebas e imagen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm test
+      - run: npm run build
+
+  imagen:
+    needs: pruebas
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # Versión 1.N: N = cantidad de cambios (PR) fusionados en main (sin contar el commit inicial)
+      - name: Calcular versión
+        id: version
+        run: |
+          MAYOR=$(node -p "require('./package.json').version.split('.')[0]")
+          N=$(( $(git rev-list --count HEAD) - 1 ))
+          echo "version=$MAYOR.$N" >> "$GITHUB_OUTPUT"
+          echo "fecha=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "Versión: $MAYOR.$N"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            APP_VERSION=${{ steps.version.outputs.version }}
+            APP_COMMIT=${{ github.sha }}
+            APP_FECHA=${{ steps.version.outputs.fecha }}
+          tags: |
+            ghcr.io/gonzalezlot-arch/apps_reservas:latest
+            ghcr.io/gonzalezlot-arch/apps_reservas:${{ github.sha }}
+            ghcr.io/gonzalezlot-arch/apps_reservas:v${{ steps.version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

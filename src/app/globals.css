@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-marca: #00804F;
+  --color-marca-oscuro: #04140D;
+  --color-rosa: #FFD6E0;
+  --color-rosa-texto: #8A1F3D;
+  --color-fondo: #F5F8F6;
+}
+
+/* Modo oscuro: se invierten los colores base; los componentes no cambian. */
+.dark {
+  color-scheme: dark;
+  --color-fondo: #04140D;
+  --color-white: #0A2219;
+  --color-marca: #3FD69A;
+  --color-marca-oscuro: #E6F2EC;
+  --color-rosa: #4A2430;
+  --color-rosa-texto: #FFC2D1;
+  --color-slate-50: #0C261C;
+  --color-slate-100: #123226;
+  --color-slate-200: #1C3A2D;
+  --color-slate-300: #2A4B3C;
+  --color-slate-400: #7E9B8E;
+  --color-slate-500: #9DB3A8;
+  --color-slate-600: #B9CCC2;
+  --color-slate-700: #CFDDD6;
+  --color-slate-900: #E6F2EC;
+  --color-red-100: #3F1D24;
+  --color-red-600: #F87171;
+  --color-red-700: #FCA5A5;
+  --color-red-800: #FECACA;
+  --color-emerald-100: #0F3B2E;
+  --color-emerald-700: #34D399;
+  --color-emerald-800: #A7F3D0;
+  --color-amber-100: #3D2E10;
+  --color-amber-700: #FBBF24;
+  --color-amber-800: #FDE68A;
+}
+
+html, body { overflow-x: clip; }
+body { @apply bg-fondo text-slate-900 antialiased; }
+.grid > *, .tarjeta, .etiqueta { min-width: 0; }
+.campo { min-width: 0; max-width: 100%; }
+input[type="date"].campo, input[type="time"].campo { -webkit-appearance: none; appearance: none; min-height: 2.625rem; }
+.tarjeta { @apply rounded-xl border border-slate-200 bg-white p-4; }
+.btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-marca-oscuro px-4 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50; }
+.dark .btn { @apply text-[#04140D]; }
+.btn-sec { @apply inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50; }
+.btn-rosa { @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-rosa px-4 py-2 text-sm font-bold text-rosa-texto hover:opacity-90 disabled:opacity-50; }
+.campo { @apply mt-1 block w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-base focus:border-marca focus:outline-none; }
+.etiqueta { @apply block text-sm font-bold text-slate-700; }
+.chip { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold; }

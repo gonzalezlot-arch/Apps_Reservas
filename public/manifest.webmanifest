@@ -1,0 +1,11 @@
+{
+  "name": "Reservas",
+  "short_name": "Reservas",
+  "description": "Agenda de reservas para comercios",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F8F6",
+  "theme_color": "#00804F",
+  "lang": "es-CO",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
