@@ -17,7 +17,7 @@ type Props = {
   fecha: string; hoy: string; minutoAhora: number; comercio: string; moneda: string;
   horario: { abierto: boolean; desde: number; hasta: number }; horarioBase: { desde: number; hasta: number }; intervalo: number;
   servicios: ServicioUI[]; recursos: RecursoUI[]; reservas: ReservaUI[]; semana: { fecha: string; n: number }[];
-  etiquetas: { recurso: string; recursos: string; cliente: string }; abrir?: number;
+  etiquetas: { recurso: string; recursos: string; cliente: string; salud?: boolean }; abrir?: number;
 };
 
 type Abierto = null | { tipo: "nueva"; recursoId?: number; inicio?: number } | { tipo: "ver"; id: number } | { tipo: "mover"; id: number };
@@ -132,13 +132,13 @@ export function AgendaDia(p: Props) {
 
       {modal?.tipo === "nueva" && (
         <Modal titulo="Nueva reserva" onCerrar={cerrar}>
-          <FormReserva servicios={p.servicios} recursos={p.recursos} moneda={p.moneda} etiquetaRecurso={p.etiquetas.recurso} etiquetaCliente={p.etiquetas.cliente} hoy={p.hoy}
+          <FormReserva servicios={p.servicios} recursos={p.recursos} moneda={p.moneda} etiquetaRecurso={p.etiquetas.recurso} etiquetaCliente={p.etiquetas.cliente} salud={p.etiquetas.salud} hoy={p.hoy}
             inicial={{ fecha: p.fecha, recursoId: modal.recursoId, inicio: modal.inicio }} onListo={listo} />
         </Modal>
       )}
       {modal?.tipo === "mover" && sel && (
         <Modal titulo={`Reprogramar a ${sel.cliente}`} onCerrar={cerrar}>
-          <FormReserva servicios={p.servicios} recursos={p.recursos} moneda={p.moneda} etiquetaRecurso={p.etiquetas.recurso} etiquetaCliente={p.etiquetas.cliente} hoy={p.hoy}
+          <FormReserva servicios={p.servicios} recursos={p.recursos} moneda={p.moneda} etiquetaRecurso={p.etiquetas.recurso} etiquetaCliente={p.etiquetas.cliente} salud={p.etiquetas.salud} hoy={p.hoy}
             inicial={{ fecha: sel.fecha < p.hoy ? p.hoy : sel.fecha }} reserva={sel} onListo={listo} />
         </Modal>
       )}

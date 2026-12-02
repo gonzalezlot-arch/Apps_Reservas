@@ -5,6 +5,7 @@ import { ahora, aHora, dinero, duracionTexto, fechaLarga } from "@/lib/fechas";
 import { ESTADOS } from "@/lib/estados";
 import { CabeceraPublica, InfoComercio } from "@/components/CabeceraPublica";
 import { CancelarReserva } from "@/components/CancelarReserva";
+import { PiePublico } from "@/components/PieLegal";
 import { eventoDe, linkGoogleCalendar } from "@/lib/calendario";
 import { urlApp } from "@/lib/correo";
 
@@ -54,6 +55,7 @@ export default async function MiReserva({ params, searchParams }: { params: Prom
         </section>
         <InfoComercio c={c} />
       </main>
+      <PiePublico slug={slug} />
     </div>
   );
 }

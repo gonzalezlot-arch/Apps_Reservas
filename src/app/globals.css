@@ -59,3 +59,12 @@ input[type="date"].campo, input[type="time"].campo { -webkit-appearance: none; a
 .campo { @apply mt-1 block w-full rounded-lg border-2 border-slate-200 bg-white px-3 py-2 text-base focus:border-marca focus:outline-none; }
 .etiqueta { @apply block text-sm font-bold text-slate-700; }
 .chip { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold; }
+
+/* Textos legales (política de datos, términos) */
+.legal { @apply space-y-3 leading-relaxed text-slate-700; }
+.legal h2 { @apply pt-4 text-xl font-extrabold tracking-tight text-bosque dark:text-white; }
+.legal h3 { @apply pt-2 font-bold text-slate-900; }
+.legal ul { @apply list-disc space-y-1 pl-6; }
+.legal ol { @apply list-decimal space-y-1 pl-6; }
+.legal a { @apply font-bold text-marca underline; }
+.legal .recuadro { @apply rounded-xl border-2 border-slate-200 bg-white p-4; }

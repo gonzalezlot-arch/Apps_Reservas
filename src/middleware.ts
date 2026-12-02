@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, verificarToken } from "@/lib/sesion";
 
-// Todo requiere sesión salvo el login, la página pública de reservas (/r/...) y los archivos estáticos.
+// Todo requiere sesión salvo el login, la página pública de reservas (/r/...), las páginas legales
+// (/privacidad, /terminos, /datos) y los archivos estáticos.
 export async function middleware(req: NextRequest) {
   const sesion = await verificarToken(req.cookies.get(COOKIE)?.value);
   if (!sesion) {
@@ -14,5 +15,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|r/|api/salud|_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js).*)"],
+  matcher: ["/((?!login|r/|privacidad|terminos|datos|api/salud|_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|sw.js).*)"],
 };

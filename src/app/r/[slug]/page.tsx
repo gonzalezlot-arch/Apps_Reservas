@@ -4,6 +4,7 @@ import { rubro } from "@/lib/rubros";
 import { ahora } from "@/lib/fechas";
 import { ReservaPublica } from "@/components/ReservaPublica";
 import { CabeceraPublica, InfoComercio } from "@/components/CabeceraPublica";
+import { PiePublico } from "@/components/PieLegal";
 
 export const dynamic = "force-dynamic";
 
@@ -36,13 +37,14 @@ export default async function PaginaPublica({ params }: { params: Promise<{ slug
         <div>
           <h2 className="mb-4 text-2xl font-extrabold tracking-tight">Reserva tu turno</h2>
           {c.servicios.length && c.recursos.length ? (
-            <ReservaPublica slug={c.slug} moneda={c.moneda} hoy={ahora().fecha} diasMaximo={c.diasMaximo} diasAbiertos={c.horarios.filter((h) => h.abierto).map((h) => h.dia)}
+            <ReservaPublica slug={c.slug} comercio={c.nombre} salud={!!r.salud} moneda={c.moneda} hoy={ahora().fecha} diasMaximo={c.diasMaximo} diasAbiertos={c.horarios.filter((h) => h.abierto).map((h) => h.dia)}
               servicios={c.servicios.map(({ id, nombre, duracion, precio, color }) => ({ id, nombre, duracion, precio, color }))}
               recursos={c.recursos.map((x) => ({ id: x.id, nombre: x.nombre, servicios: x.servicios.map((y) => y.servicioId) }))} etiquetaRecurso={r.recurso} />
           ) : <p className="tarjeta">Este comercio todavía no tiene servicios disponibles para reservar.</p>}
         </div>
         <InfoComercio c={datos} />
       </main>
+      <PiePublico slug={c.slug} />
     </div>
   );
 }

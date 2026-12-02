@@ -111,6 +111,18 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
           </div>
           <button type="button" className="btn-sec mt-3" onClick={() => setServicios([...servicios, { nombre: "", duracion: 30, precio: 0 }])}>+ Agregar servicio</button>
           <p className="mt-3 text-sm text-slate-500">Después puedes cambiarlos, agregar más y elegir qué {r ? r.recursos.toLowerCase() : "profesionales"} hacen cada uno en <b>Mi comercio</b>.</p>
+          {r?.salud && (
+            <p className="mt-3 rounded-lg bg-amber-100 p-3 text-sm text-amber-800">
+              Los datos de salud son sensibles. W Reserve solo agenda la cita: no escribas síntomas, motivos de consulta ni diagnósticos en las notas de las reservas.
+            </p>
+          )}
+          <label className="mt-4 flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
+            <input type="checkbox" name="terminos" required className="mt-0.5 h-5 w-5 shrink-0 accent-esmeralda" />
+            <span>
+              Acepto los <a href="/terminos" target="_blank" rel="noopener" className="font-bold text-marca underline">Términos para comercios</a>, incluido el contrato
+              de transmisión de datos. Mi comercio es el responsable de los datos de sus clientes y W Reserve los procesa por su cuenta.
+            </span>
+          </label>
         </div>
 
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}

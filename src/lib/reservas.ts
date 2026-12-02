@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "./db";
 import { horariosLibres, recursosDelServicio, recursoLibre } from "./agenda";
 import { aMinutos, ahora, diaSemana, diasEntre } from "./fechas";
+import { VERSION_POLITICA } from "./legal";
 
 /** Comercio con todo lo necesario para la agenda y las reservas. */
 export async function cargarComercio(where: { id: number } | { slug: string }) {
@@ -72,6 +73,8 @@ export async function guardarReserva(p: {
   datos: { cliente: string; telefono: string; email?: string | null; nota?: string | null };
   origen: "WEB" | "ADMIN";
   paraCliente: boolean;
+  /** El titular aceptó la política de tratamiento de datos (o el comercio confirma que lo autorizó). */
+  autorizado?: boolean;
 }) {
   const s = p.c.servicios.find((x) => x.id === p.servicioId);
   if (!s) throw new ReservaError("El servicio ya no está disponible");
@@ -91,6 +94,7 @@ export async function guardarReserva(p: {
       cliente: p.datos.cliente, telefono: p.datos.telefono, email: p.datos.email ?? null, nota: p.datos.nota ?? null,
     };
     if (p.id) return tx.reserva.update({ where: { id: p.id, comercioId: p.c.id }, data });
-    return tx.reserva.create({ data: { ...data, comercioId: p.c.id, origen: p.origen, codigo: nuevoCodigo() } });
+    const autorizacion = p.autorizado ? { autorizacionVersion: VERSION_POLITICA, autorizacionFecha: new Date() } : {};
+    return tx.reserva.create({ data: { ...data, ...autorizacion, comercioId: p.c.id, origen: p.origen, codigo: nuevoCodigo() } });
   });
 }

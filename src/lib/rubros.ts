@@ -7,6 +7,8 @@ export type Rubro = {
   recurso: string; // singular: "Barbero", "Cancha"...
   recursos: string; // plural
   cliente: string; // "Cliente", "Paciente"...
+  // Servicios de salud: los datos de salud son sensibles (Ley 1581, art. 5 y 6). La app no pide motivos ni diagnósticos.
+  salud?: boolean;
   intervalo: number;
   horario: { desde: string; hasta: string; dias: number[] };
   nombresRecursos: string[];
@@ -30,12 +32,12 @@ export const RUBROS: Record<string, Rubro> = {
     servicios: [{ nombre: "Limpieza facial", duracion: 60, precio: 80000 }, { nombre: "Depilación piernas", duracion: 45, precio: 50000 }, { nombre: "Manicure", duracion: 40, precio: 25000 }, { nombre: "Masaje relajante", duracion: 60, precio: 90000 }],
   },
   odontologia: {
-    nombre: "Odontología", descripcion: "Consultas y tratamientos", recurso: "Odontólogo", recursos: "Odontólogos", cliente: "Paciente", intervalo: 15,
+    nombre: "Odontología", descripcion: "Consultas y tratamientos", recurso: "Odontólogo", recursos: "Odontólogos", cliente: "Paciente", salud: true, intervalo: 15,
     horario: { desde: "08:00", hasta: "18:00", dias: [1, 2, 3, 4, 5] }, nombresRecursos: ["Consultorio 1"],
     servicios: [{ nombre: "Valoración", duracion: 30, precio: 50000 }, { nombre: "Limpieza", duracion: 45, precio: 120000 }, { nombre: "Resina", duracion: 45, precio: 150000 }, { nombre: "Blanqueamiento", duracion: 60, precio: 400000 }],
   },
   medico: {
-    nombre: "Consultorio médico", descripcion: "Consultas y controles", recurso: "Médico", recursos: "Médicos", cliente: "Paciente", intervalo: 10,
+    nombre: "Consultorio médico", descripcion: "Consultas y controles", recurso: "Médico", recursos: "Médicos", cliente: "Paciente", salud: true, intervalo: 10,
     horario: { desde: "08:00", hasta: "17:00", dias: [1, 2, 3, 4, 5] }, nombresRecursos: ["Médico 1"],
     servicios: [{ nombre: "Consulta general", duracion: 30, precio: 80000 }, { nombre: "Control", duracion: 20, precio: 60000 }, { nombre: "Certificado médico", duracion: 10, precio: 40000 }],
   },
