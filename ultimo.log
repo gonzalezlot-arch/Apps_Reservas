@@ -1,25 +1,8 @@
-Commit: f1cbbdc0727d9ca0d5d0054db642f05af95e82c9
-Fecha: 2026-12-02T01:13:28Z
+Commit: 3e9bec5eb52d6ec9b6e0b842dd05f71ef49a61fe
+Fecha: 2026-12-02T01:36:53Z
 
 Warning: Permanently added '54.197.91.63' (ED25519) to the list of known hosts.
-== Registro de arranque de la app (migraciones y usuario)
-Aplicando migraciones de la base de datos…
-1 migration found in prisma/migrations
-Applying migration `20261201150000_inicio`
-The following migration(s) have been applied:
-migrations/
-    └─ migration.sql
-All migrations have been successfully applied.
-Verificando usuario administrador…
-Superadministrador "admin" creado.
-== Largo de la contraseña: secreto=13, en .env=13
-== Revisar y, si no coincide, fijar la contraseña del superadministrador con el secreto de GitHub
-Usuarios: 1
-Superadministrador: usuario admin · correo coincide con el secreto: true · activo: true
-Contraseña coincide con el secreto: false
-Corregido: correo y contraseña quedaron iguales a los secretos de GitHub.
-== Reiniciar la app (borra bloqueos por intentos fallidos)
- Container reservas-app-1 Restarting 
- Container reservas-app-1 Started 
-curl: (7) Failed to connect to 127.0.0.1 port 3030 after 3 ms: Could not connect to server
-{"ok":true,"version":"1.4","commit":"dd84bad"}
+== Versión en el servidor: {"ok":true,"version":"1.9","commit":"27138b7"}
+Dec 02 01:36:35 ip-172-31-21-223 reservas[2673879]: Imagen nueva sha256:24d6f562cc78a4ac235023391692ab1bee2bbc25fd82382742d08fdf99df8d86: respaldando y actualizando
+Dec 02 01:36:48 ip-172-31-21-223 reservas[2674178]: Actualizado; estado de la app: healthy
+/dev/root        19G   17G  1.7G  91% /
