@@ -1,65 +1,25 @@
-Commit: c6ff83b5bef7d96dcdd48862edfbcb988863e819
-Fecha: 2026-12-02T01:06:21Z
+Commit: f1cbbdc0727d9ca0d5d0054db642f05af95e82c9
+Fecha: 2026-12-02T01:13:28Z
 
 Warning: Permanently added '54.197.91.63' (ED25519) to the list of known hosts.
-== Servidor: ip-172-31-21-223 · 2026-12-02 01:05:48 UTC
-               total        used        free      shared  buff/cache   available
-Mem:             908         521          93           7         420         387
-/dev/root        19G   17G  1.7G  91% /
-== Traer la versión publicada (los archivos de instalación ya los copió GitHub)
-ghcr.io/gonzalezlot-arch/apps_reservas:latest
-== Instalar o revisar la instalación
-
-== 1/6 Base de datos MySQL (base y usuario propios, separados de W Finance)
-
-== 2/6 Configuración (.env)
-.env creado (permiso 600). Puede entrar con el usuario 'admin' o con su correo.
-
-== 3/6 Arrancar la app (puerto 3030)
- Image ghcr.io/gonzalezlot-arch/apps_reservas:latest Pulling 
- Image ghcr.io/gonzalezlot-arch/apps_reservas:latest Pulled 
- Container reservas-app-1 Creating 
- Container reservas-app-1 Created 
- Container reservas-app-1 Starting 
+== Registro de arranque de la app (migraciones y usuario)
+Aplicando migraciones de la base de datos…
+1 migration found in prisma/migrations
+Applying migration `20261201150000_inicio`
+The following migration(s) have been applied:
+migrations/
+    └─ migration.sql
+All migrations have been successfully applied.
+Verificando usuario administrador…
+Superadministrador "admin" creado.
+== Largo de la contraseña: secreto=13, en .env=13
+== Revisar y, si no coincide, fijar la contraseña del superadministrador con el secreto de GitHub
+Usuarios: 1
+Superadministrador: usuario admin · correo coincide con el secreto: true · activo: true
+Contraseña coincide con el secreto: false
+Corregido: correo y contraseña quedaron iguales a los secretos de GitHub.
+== Reiniciar la app (borra bloqueos por intentos fallidos)
+ Container reservas-app-1 Restarting 
  Container reservas-app-1 Started 
-App sana: {"ok":true,"version":"1.4","commit":"dd84bad"}
-
-== 4/6 Nginx para wreserve.gltechsolutions.com
-nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
-nginx: configuration file /etc/nginx/nginx.conf test is successful
-
-== 5/6 HTTPS con Certbot (el DNS de wreserve.gltechsolutions.com ya debe apuntar a este servidor)
-Saving debug log to /var/log/letsencrypt/letsencrypt.log
-Requesting a certificate for wreserve.gltechsolutions.com
-
-Successfully received certificate.
-Certificate is saved at: /etc/letsencrypt/live/wreserve.gltechsolutions.com/fullchain.pem
-Key is saved at:         /etc/letsencrypt/live/wreserve.gltechsolutions.com/privkey.pem
-This certificate expires on 2027-03-02.
-These files will be updated when the certificate renews.
-Certbot has set up a scheduled task to automatically renew this certificate in the background.
-
-Deploying certificate
-Successfully deployed certificate for wreserve.gltechsolutions.com to /etc/nginx/sites-enabled/wreserve.gltechsolutions.com
-Congratulations! You have successfully enabled HTTPS on https://wreserve.gltechsolutions.com
-
-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-If you like Certbot, please consider supporting our work by:
- * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
- * Donating to EFF:                    https://eff.org/donate-le
-- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-== 6/6 Actualización automática (cada 3 minutos revisa si GitHub publicó una versión nueva)
-Created symlink '/etc/systemd/system/timers.target.wants/reservas-actualizar.timer' → '/etc/systemd/system/reservas-actualizar.timer'.
-NEXT LEFT LAST                          PASSED UNIT                      ACTIVATES
--       - Wed 2026-12-02 01:06:20 UTC 18ms ago reservas-actualizar.timer reservas-actualizar.service
-
-1 timers listed.
-Pass --all to see loaded but inactive timers, too.
-
-Listo: https://wreserve.gltechsolutions.com  (entre con su correo y la contraseña que escribió)
-== Estado
-NAME             IMAGE                                           COMMAND                  SERVICE   CREATED          STATUS                    PORTS
-reservas-app-1   ghcr.io/gonzalezlot-arch/apps_reservas:latest   "./docker-entrypoint…"   app       30 seconds ago   Up 29 seconds (healthy)   
+curl: (7) Failed to connect to 127.0.0.1 port 3030 after 3 ms: Could not connect to server
 {"ok":true,"version":"1.4","commit":"dd84bad"}
-active
