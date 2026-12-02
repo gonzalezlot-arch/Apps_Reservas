@@ -11,21 +11,23 @@ function transporte() {
 }
 
 export function urlApp() {
-  return (process.env.APP_URL || "https://reservas.gltechsolutions.com").replace(/\/$/, "");
+  return (process.env.APP_URL || "https://wreserve.gltechsolutions.com").replace(/\/$/, "");
 }
 
 export const NOMBRE_APP = process.env.NOMBRE_APP || "W Reserve";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-async function enviar(para: string, asunto: string, texto: string, cuerpoHtml: string): Promise<string | null> {
+type Adjunto = { filename: string; content: string; contentType: string };
+
+async function enviar(para: string, asunto: string, texto: string, cuerpoHtml: string, adjuntos: Adjunto[] = []): Promise<string | null> {
   const t = transporte();
   if (!t) return "el envío de correos no está configurado en el servidor";
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#0b0b0b">
   <div style="background:#0A3B2E;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-size:20px"><b>W</b> Reserve</div>
   <div style="border:1px solid #e3e8e5;border-top:0;padding:20px;border-radius:0 0 12px 12px">${cuerpoHtml}</div></div>`;
   try {
-    await t.sendMail({ from: process.env.SMTP_FROM || `${NOMBRE_APP} <${process.env.SMTP_USER}>`, to: para, subject: asunto, text: texto, html });
+    await t.sendMail({ from: process.env.SMTP_FROM || `${NOMBRE_APP} <${process.env.SMTP_USER}>`, to: para, subject: asunto, text: texto, html, attachments: adjuntos });
     return null;
   } catch (e) {
     console.error("Error enviando correo:", (e as Error).message);
@@ -48,12 +50,17 @@ export async function enviarClaveTemporal(p: { para: string; nombre: string; usu
   return enviar(p.para, asunto, texto, html);
 }
 
-/** Confirmación al cliente que reservó (solo si dejó correo). */
-export async function enviarConfirmacionReserva(p: { para: string; cliente: string; comercio: string; cuando: string; servicio: string; recurso: string; link: string }) {
+/** Confirmación al cliente que reservó (solo si dejó correo), con el evento para su calendario. */
+export async function enviarConfirmacionReserva(p: { para: string; cliente: string; comercio: string; cuando: string; servicio: string; recurso: string; link: string; ics: string; google: string }) {
   const asunto = `Reserva confirmada en ${p.comercio}`;
-  const texto = `Hola ${p.cliente},\n\nTu reserva en ${p.comercio} quedó confirmada.\n\nCuándo: ${p.cuando}\nServicio: ${p.servicio}\nCon: ${p.recurso}\n\nVer o cancelar: ${p.link}`;
+  const texto = `Hola ${p.cliente},\n\nTu reserva en ${p.comercio} quedó confirmada.\n\nCuándo: ${p.cuando}\nServicio: ${p.servicio}\nCon: ${p.recurso}\n\nAgregar a Google Calendar: ${p.google}\nAgregar a otro calendario (iPhone, Outlook): abre el archivo adjunto reserva.ics\n\nVer o cancelar: ${p.link}`;
+  const boton = (href: string, txt: string, fondo: string, color: string) =>
+    `<a href="${esc(href)}" style="display:inline-block;background:${fondo};color:${color};font-weight:bold;padding:10px 16px;border-radius:8px;text-decoration:none;margin:0 6px 8px 0">${txt}</a>`;
   const html = `<p>Hola ${esc(p.cliente)},</p><p>Tu reserva en <b>${esc(p.comercio)}</b> quedó confirmada.</p>
     <p><b>Cuándo:</b> ${esc(p.cuando)}<br><b>Servicio:</b> ${esc(p.servicio)}<br><b>Con:</b> ${esc(p.recurso)}</p>
-    <p><a href="${esc(p.link)}" style="display:inline-block;background:#FF6F61;color:#0A3B2E;font-weight:bold;padding:10px 18px;border-radius:8px;text-decoration:none">Ver o cancelar mi reserva</a></p>`;
-  return enviar(p.para, asunto, texto, html);
+    <p style="margin:16px 0 4px"><b>Agrégala a tu calendario</b></p>
+    <p>${boton(p.google, "Google Calendar", "#0A3B2E", "#ffffff")}${boton(`${p.link}/calendario`, "iPhone u Outlook", "#0A3B2E", "#ffffff")}</p>
+    <p style="color:#5b6660;font-size:13px">También puedes abrir el archivo adjunto <b>reserva.ics</b>. Incluye un recordatorio una hora antes.</p>
+    <p>${boton(p.link, "Ver o cancelar mi reserva", "#FF6F61", "#0A3B2E")}</p>`;
+  return enviar(p.para, asunto, texto, html, [{ filename: "reserva.ics", content: p.ics, contentType: "text/calendar; charset=utf-8; method=PUBLISH" }]);
 }
