@@ -1,4 +1,4 @@
-# Primera instalación de W Reserve (2026-12-01)
+# Primera instalación de W Reserve (2026-12-01, intento 2)
 # Orden que GitHub ejecuta en el servidor (como root) cada vez que este archivo cambia en la rama "servidor"
 # o al lanzar a mano la acción "Servidor". Ver .github/workflows/servidor.yml.
 # Cambie este archivo para mandar otra orden (actualizar, revisar logs, respaldar...).
