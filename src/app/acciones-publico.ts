@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
+import { eventoDe, icsReserva, linkGoogleCalendar } from "@/lib/calendario";
 import { db } from "@/lib/db";
 import { ahora, aHora, esFecha, fechaLarga } from "@/lib/fechas";
 import { cargarComercio, disponibilidad, guardarReserva, ReservaError } from "@/lib/reservas";
@@ -56,9 +57,10 @@ export async function reservarPublico(slug: string, p: { servicioId: number; rec
   try {
     const r = await guardarReserva({ c, servicioId: Number(p.servicioId), recursoId: p.recursoId ? Number(p.recursoId) : null, fecha: p.fecha, inicio: p.inicio, datos: d.data, origen: "WEB", paraCliente: true });
     if (r.email) {
+      const ev = eventoDe(r, c, urlApp());
       enviarConfirmacionReserva({
         para: r.email, cliente: r.cliente, comercio: c.nombre, cuando: `${fechaLarga(r.fecha)}, ${aHora(r.inicio)}`,
-        servicio: r.servicioNombre, recurso: r.recursoNombre, link: `${urlApp()}/r/${c.slug}/reserva/${r.codigo}`,
+        servicio: r.servicioNombre, recurso: r.recursoNombre, link: ev.url, ics: icsReserva(ev), google: linkGoogleCalendar(ev),
       }).catch(() => {});
     }
     return { codigo: r.codigo };

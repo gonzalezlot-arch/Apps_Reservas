@@ -38,6 +38,8 @@ SQL
   # El correo de salida es el mismo de W Finance: si existe su .env, se reutiliza la clave SMTP.
   SMTP_PASS=$(grep -s '^SMTP_PASS=' /opt/wfinance/.env | cut -d= -f2- || true)
   if [ -z "$SMTP_PASS" ] && [ -t 0 ]; then printf 'Clave del correo notificaciones@gltechsolutions.com (no se muestra): '; stty -echo; read -r SMTP_PASS; stty echo; echo; fi
+  # Entre comillas simples para que Docker no interprete símbolos como $ en la contraseña.
+  case "$ADMIN_PASSWORD" in *\'*) echo "La contraseña no puede tener comillas simples"; exit 1;; esac
   umask 077
   cat > .env <<ENV
 DATABASE_URL=mysql://reservas:$CLAVE_DB@127.0.0.1:3306/reservas
@@ -45,7 +47,7 @@ SESSION_SECRET=$(openssl rand -hex 32)
 ADMIN_USER=admin
 ADMIN_NAME=Lot
 ADMIN_EMAIL=$ADMIN_EMAIL
-ADMIN_PASSWORD=$ADMIN_PASSWORD
+ADMIN_PASSWORD='$ADMIN_PASSWORD'
 APP_URL=https://$DOMINIO
 SMTP_HOST=mail.gltechsolutions.com
 SMTP_PORT=465
