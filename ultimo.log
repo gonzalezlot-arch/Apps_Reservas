@@ -1,8 +1,6 @@
-Commit: 3e9bec5eb52d6ec9b6e0b842dd05f71ef49a61fe
-Fecha: 2026-12-02T01:36:53Z
+Commit: 28b4bcba440a43e2dfb3cac03703d81bff1ab756
+Fecha: 2026-12-02T12:19:22Z
 
 Warning: Permanently added '54.197.91.63' (ED25519) to the list of known hosts.
-== Versión en el servidor: {"ok":true,"version":"1.9","commit":"27138b7"}
-Dec 02 01:36:35 ip-172-31-21-223 reservas[2673879]: Imagen nueva sha256:24d6f562cc78a4ac235023391692ab1bee2bbc25fd82382742d08fdf99df8d86: respaldando y actualizando
-Dec 02 01:36:48 ip-172-31-21-223 reservas[2674178]: Actualizado; estado de la app: healthy
-/dev/root        19G   17G  1.7G  91% /
+== Versión en el servidor: {"ok":true,"version":"1.11","commit":"60e476a"}
+Dec 02 12:19:11 ip-172-31-21-223 reservas[2948376]: Imagen nueva sha256:f47ed5f9dbfe67a74a1be7250d54e85e3d87694a1947d710583eed20adeec374: respaldando y actualizando
