@@ -1,0 +1,8 @@
+[Unit]
+Description=Reservas: instalar imagen nueva si existe
+After=docker.service mysql.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/reservas-actualizar

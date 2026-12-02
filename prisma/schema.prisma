@@ -1,0 +1,157 @@
+// Esquema de la base de datos de la app de reservas.
+// Base de datos: MySQL 8 (la del servidor EC2, base propia "reservas").
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// SUPERADMIN: dueño de la plataforma; da de alta comercios y sus administradores.
+// ADMIN: administra un solo comercio (comercioId) y solo ve los datos de ese comercio.
+enum Rol {
+  SUPERADMIN
+  ADMIN
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  username         String    @unique
+  email            String?   @unique @db.VarChar(190)
+  name             String
+  passwordHash     String // bcrypt (no reversible)
+  debeCambiarClave Boolean   @default(false)
+  rol              Rol       @default(ADMIN)
+  activo           Boolean   @default(true)
+  comercioId       Int?
+  comercio         Comercio? @relation(fields: [comercioId], references: [id])
+  createdAt        DateTime  @default(now())
+
+  @@index([comercioId])
+}
+
+model Comercio {
+  id          Int        @id @default(autoincrement())
+  // Parte final del link público: /r/<slug>
+  slug        String     @unique @db.VarChar(80)
+  nombre      String     @db.VarChar(120)
+  // barberia, peluqueria, estetica, odontologia, medico, cancha, otro (ver src/lib/rubros.ts)
+  tipo        String     @default("otro") @db.VarChar(30)
+  telefono    String?    @db.VarChar(40)
+  whatsapp    String?    @db.VarChar(40)
+  email       String?    @db.VarChar(190)
+  instagram   String?    @db.VarChar(80)
+  direccion   String?    @db.VarChar(200)
+  moneda      String     @default("$") @db.VarChar(5)
+  // Cada cuántos minutos se ofrecen horarios de inicio
+  intervalo   Int        @default(15)
+  // Cuántos días hacia adelante pueden reservar los clientes
+  diasMaximo  Int        @default(30)
+  // false hasta que el administrador completa el asistente; el link público no funciona antes
+  configurado Boolean    @default(false)
+  activo      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  usuarios    User[]
+  horarios    Horario[]
+  servicios   Servicio[]
+  recursos    Recurso[]
+  reservas    Reserva[]
+}
+
+// Horario de atención por día de la semana (0 = domingo ... 6 = sábado). "24:00" = medianoche.
+model Horario {
+  id         Int      @id @default(autoincrement())
+  comercioId Int
+  comercio   Comercio @relation(fields: [comercioId], references: [id], onDelete: Cascade)
+  dia        Int
+  abierto    Boolean  @default(false)
+  desde      String   @default("09:00") @db.Char(5)
+  hasta      String   @default("18:00") @db.Char(5)
+
+  @@unique([comercioId, dia])
+}
+
+model Servicio {
+  id         Int                @id @default(autoincrement())
+  comercioId Int
+  comercio   Comercio           @relation(fields: [comercioId], references: [id], onDelete: Cascade)
+  nombre     String             @db.VarChar(120)
+  duracion   Int // minutos
+  precio     Int                @default(0)
+  color      Int                @default(0)
+  orden      Int                @default(0)
+  activo     Boolean            @default(true)
+  recursos   RecursoServicio[]
+  reservas   Reserva[]
+
+  @@index([comercioId])
+}
+
+// Profesional, cancha, consultorio o cabina: lo que se reserva.
+model Recurso {
+  id         Int               @id @default(autoincrement())
+  comercioId Int
+  comercio   Comercio          @relation(fields: [comercioId], references: [id], onDelete: Cascade)
+  nombre     String            @db.VarChar(120)
+  orden      Int               @default(0)
+  activo     Boolean           @default(true)
+  // Sin filas = hace todos los servicios
+  servicios  RecursoServicio[]
+  reservas   Reserva[]
+
+  @@index([comercioId])
+}
+
+model RecursoServicio {
+  recursoId  Int
+  recurso    Recurso  @relation(fields: [recursoId], references: [id], onDelete: Cascade)
+  servicioId Int
+  servicio   Servicio @relation(fields: [servicioId], references: [id], onDelete: Cascade)
+
+  @@id([recursoId, servicioId])
+}
+
+enum EstadoReserva {
+  CONFIRMADA
+  ATENDIDA
+  NO_VINO
+  CANCELADA
+}
+
+enum OrigenReserva {
+  WEB
+  ADMIN
+}
+
+model Reserva {
+  id             Int           @id @default(autoincrement())
+  comercioId     Int
+  comercio       Comercio      @relation(fields: [comercioId], references: [id], onDelete: Cascade)
+  recursoId      Int
+  recurso        Recurso       @relation(fields: [recursoId], references: [id])
+  servicioId     Int
+  servicio       Servicio      @relation(fields: [servicioId], references: [id])
+  // Fecha y hora locales del comercio (Bogotá), sin zona horaria
+  fecha          String        @db.Char(10)
+  inicio         Int // minutos desde medianoche
+  duracion       Int
+  // Copias para el historial aunque luego cambien el servicio o el recurso
+  servicioNombre String        @db.VarChar(120)
+  recursoNombre  String        @db.VarChar(120)
+  precio         Int           @default(0)
+  cliente        String        @db.VarChar(120)
+  telefono       String        @db.VarChar(40)
+  email          String?       @db.VarChar(190)
+  nota           String?       @db.VarChar(300)
+  estado         EstadoReserva @default(CONFIRMADA)
+  origen         OrigenReserva @default(WEB)
+  // Código secreto del link que recibe el cliente para ver o cancelar su reserva
+  codigo         String        @unique @db.VarChar(32)
+  createdAt      DateTime      @default(now())
+
+  @@index([comercioId, fecha])
+  @@index([recursoId, fecha])
+}
