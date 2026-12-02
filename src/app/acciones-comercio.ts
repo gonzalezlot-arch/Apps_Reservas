@@ -10,6 +10,7 @@ import { aSlug } from "@/lib/agenda";
 import { slugLibre } from "@/lib/slug";
 import { aMinutos, esFecha, esHora } from "@/lib/fechas";
 import { cargarComercio, disponibilidad, guardarReserva, ReservaError } from "@/lib/reservas";
+import { VERSION_TERMINOS } from "@/lib/legal";
 import type { Estado } from "./acciones";
 
 // Regla de aislamiento: todo se filtra por el comercioId de la sesión.
@@ -60,6 +61,7 @@ export async function configurarComercio(_: Estado, form: FormData): Promise<Est
   const servicios = z.array(servicioSchema.omit({ color: true }).extend({ precio: z.coerce.number().int().min(0).max(1_000_000_000) }))
     .min(1, "Agrega al menos un servicio").max(50, "Máximo 50 servicios").safeParse(lista);
   if (!servicios.success) return { error: servicios.error.issues[0].message };
+  if (form.get("terminos") !== "on") return { error: "Para continuar, acepta los Términos para comercios" };
   const r = rubro(tipo);
   const c = await db.comercio.findUniqueOrThrow({ where: { id: s.comercioId }, include: { _count: { select: { servicios: true, recursos: true } } } });
   await guardarHorario(c.id, horario);
@@ -67,7 +69,11 @@ export async function configurarComercio(_: Estado, form: FormData): Promise<Est
   if (!c._count.recursos) await db.recurso.createMany({ data: r.nombresRecursos.map((nombre, i) => ({ comercioId: c.id, nombre, orden: i })) });
   await db.comercio.update({
     where: { id: c.id },
-    data: { ...contacto.data, tipo, intervalo: c.configurado ? c.intervalo : r.intervalo, configurado: true, slug: c.configurado ? c.slug : await slugLibre(contacto.data.nombre, c.id) },
+    data: {
+      ...contacto.data, tipo, intervalo: c.configurado ? c.intervalo : r.intervalo, configurado: true,
+      terminosVersion: VERSION_TERMINOS, terminosFecha: new Date(), terminosUserId: s.userId,
+      slug: c.configurado ? c.slug : await slugLibre(contacto.data.nombre, c.id),
+    },
   });
   redirect("/configurar/listo");
 }
@@ -172,8 +178,10 @@ export async function reservarAdmin(_: Estado, form: FormData): Promise<Estado> 
   if (!c) return { error: "Comercio no encontrado" };
   const id = Number(form.get("id") || 0) || undefined;
   if (id && !(await db.reserva.findFirst({ where: { id, comercioId: s.comercioId } }))) return { error: "Reserva no encontrada" };
+  // Ley 1581: el comercio confirma que el cliente le dio su autorización (al reprogramar ya existe).
+  if (!id && form.get("autoriza") !== "on") return { error: "Confirma que el cliente autorizó el registro de sus datos" };
   try {
-    await guardarReserva({ c, id, servicioId: Number(form.get("servicioId")), recursoId: Number(form.get("recursoId")) || null, fecha, inicio, datos: datos.data, origen: "ADMIN", paraCliente: false });
+    await guardarReserva({ c, id, servicioId: Number(form.get("servicioId")), recursoId: Number(form.get("recursoId")) || null, fecha, inicio, datos: datos.data, origen: "ADMIN", paraCliente: false, autorizado: !id });
   } catch (e) {
     if (e instanceof ReservaError) return { error: e.message };
     throw e;
@@ -188,4 +196,14 @@ export async function cambiarEstadoReserva(id: number, estado: "CONFIRMADA" | "A
   await db.reserva.updateMany({ where: { id: Number(id), comercioId: s.comercioId }, data: { estado } });
   revalidatePath("/");
   revalidatePath("/reservas");
+}
+
+// ---------- Términos para comercios ----------
+/** El administrador acepta la versión vigente de los Términos (contrato de transmisión de datos). */
+export async function aceptarTerminos(_: Estado, form: FormData): Promise<Estado> {
+  const s = await requerirComercio({ aunSinConfigurar: true });
+  if (form.get("terminos") !== "on") return { error: "Marca la casilla para aceptar los términos" };
+  await db.comercio.update({ where: { id: s.comercioId }, data: { terminosVersion: VERSION_TERMINOS, terminosFecha: new Date(), terminosUserId: s.userId } });
+  revalidatePath("/", "layout");
+  return { ok: "Términos aceptados. Gracias." };
 }

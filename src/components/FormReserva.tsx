@@ -15,7 +15,7 @@ export type ReservaUI = {
 const hace = (r: RecursoUI, s: number) => !r.servicios.length || r.servicios.includes(s);
 
 export function FormReserva(p: {
-  servicios: ServicioUI[]; recursos: RecursoUI[]; moneda: string; etiquetaRecurso: string; etiquetaCliente: string; hoy: string;
+  servicios: ServicioUI[]; recursos: RecursoUI[]; moneda: string; etiquetaRecurso: string; etiquetaCliente: string; hoy: string; salud?: boolean;
   inicial: { fecha: string; recursoId?: number; inicio?: number }; reserva?: ReservaUI; onListo: () => void;
 }) {
   const r0 = p.reserva;
@@ -85,7 +85,15 @@ export function FormReserva(p: {
         <label className="etiqueta">{p.etiquetaCliente}<input name="cliente" defaultValue={r0?.cliente} className="campo" autoComplete="off" required /></label>
         <label className="etiqueta">Teléfono<input name="telefono" defaultValue={r0?.telefono} inputMode="tel" className="campo" autoComplete="off" required /></label>
       </div>
-      <label className="etiqueta">Nota (opcional)<input name="nota" defaultValue={r0?.nota ?? ""} maxLength={300} className="campo" /></label>
+      <label className="etiqueta">Nota (opcional)<input name="nota" defaultValue={r0?.nota ?? ""} maxLength={300} className="campo" />
+        {p.salud && <span className="mt-1 block text-xs font-normal text-slate-500">No escribas síntomas, motivos de consulta ni diagnósticos: son datos sensibles.</span>}
+      </label>
+      {!r0 && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="autoriza" required className="mt-0.5 h-5 w-5 shrink-0 accent-esmeralda" />
+          <span>El {p.etiquetaCliente.toLowerCase()} me autorizó a registrar sus datos para gestionar la cita (<a href="/privacidad" target="_blank" rel="noopener" className="font-bold text-marca underline">política de datos</a>).</span>
+        </label>
+      )}
       <Resultado estado={estado} />
       <button className="btn-coral w-full sm:w-auto" disabled={pendiente || inicio === null}>{pendiente ? "Guardando…" : r0 ? "Guardar nuevo horario" : "Confirmar reserva"}</button>
     </form>

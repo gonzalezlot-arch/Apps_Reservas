@@ -3,6 +3,8 @@ import { requerirSuper } from "@/lib/auth";
 import { rubro } from "@/lib/rubros";
 import { hoy } from "@/lib/fechas";
 import { urlApp } from "@/lib/correo";
+import Link from "next/link";
+import { VERSION_TERMINOS } from "@/lib/legal";
 import { cambiarEstadoComercio } from "@/app/acciones";
 import { BotonReenviar, FormAgregarAdmin, FormNuevoComercio } from "@/components/Superadmin";
 
@@ -11,6 +13,7 @@ export const metadata = { title: "Comercios" };
 // Solo el superadministrador. Ve los comercios y sus cuentas, nunca los datos de los clientes de cada uno.
 export default async function Comercios() {
   await requerirSuper();
+  const pendientes = await db.solicitudDatos.count({ where: { respondida: false } });
   const comercios = await db.comercio.findMany({
     orderBy: [{ activo: "desc" }, { nombre: "asc" }],
     include: {
@@ -23,6 +26,9 @@ export default async function Comercios() {
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">Comercios</h1>
         <p className="text-sm text-slate-500">Cada comercio tiene su administrador, su agenda y su link de reservas. Ninguno ve los datos de los demás.</p>
+        <Link href="/proteccion-datos" className="mt-2 inline-block text-sm font-bold text-marca">
+          Solicitudes de datos personales{pendientes ? ` · ${pendientes} pendiente${pendientes === 1 ? "" : "s"}` : ""}
+        </Link>
       </div>
       <section className="tarjeta">
         <h2 className="mb-3 font-bold">Nuevo comercio</h2>
@@ -44,6 +50,12 @@ export default async function Comercios() {
               </div>
             </summary>
             <div className="mt-4 space-y-4 border-t border-slate-100 pt-4 text-sm">
+              <p>
+                Términos para comercios:{" "}
+                {c.terminosVersion === VERSION_TERMINOS && c.terminosFecha
+                  ? <b>aceptados el {c.terminosFecha.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Bogota" })}</b>
+                  : <b className="text-amber-700">{c.terminosVersion ? "falta aceptar la versión nueva" : "sin aceptar"}</b>}
+              </p>
               {c.configurado && (
                 <p>Link de reservas: <a className="break-all font-bold text-marca" href={`/r/${c.slug}`} target="_blank">{urlApp()}/r/{c.slug}</a></p>
               )}

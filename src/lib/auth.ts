@@ -50,3 +50,11 @@ export async function requerirComercio(opciones: { aunSinConfigurar?: boolean } 
   }
   return { ...s, comercioId: s.comercioId };
 }
+
+/** Para páginas públicas que muestran algo extra si hay sesión (no redirige). */
+export async function sesionOpcional() {
+  const t = await verificarToken((await cookies()).get(COOKIE)?.value);
+  if (!t) return null;
+  const u = await db.user.findUnique({ where: { id: t.userId }, select: { id: true, rol: true, activo: true, comercioId: true } });
+  return u && u.activo ? u : null;
+}

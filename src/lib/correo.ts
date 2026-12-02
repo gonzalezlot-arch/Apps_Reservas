@@ -64,3 +64,26 @@ export async function enviarConfirmacionReserva(p: { para: string; cliente: stri
     <p>${boton(p.link, "Ver o cancelar mi reserva", "#FF6F61", "#0A3B2E")}</p>`;
   return enviar(p.para, asunto, texto, html, [{ filename: "reserva.ics", content: p.ics, contentType: "text/calendar; charset=utf-8; method=PUBLISH" }]);
 }
+
+/** Aviso al comercio (y a W Reserve) de una solicitud de un titular de datos. */
+export async function enviarAvisoSolicitud(p: { para: string; comercio: string | null; radicado: number; tipo: string; nombre: string; email: string; telefono: string | null; documento: string | null; mensaje: string; vence: string }) {
+  const asunto = `Solicitud de datos personales #${p.radicado}${p.comercio ? ` · ${p.comercio}` : ""}`;
+  const datos = [`Tipo: ${p.tipo}`, `Nombre: ${p.nombre}`, p.documento ? `Documento: ${p.documento}` : "", `Correo: ${p.email}`, p.telefono ? `Teléfono: ${p.telefono}` : "", `Comercio: ${p.comercio ?? "no indicado"}`].filter(Boolean);
+  const texto = `Llegó una solicitud de un titular de datos personales.\n\n${datos.join("\n")}\n\nMensaje:\n${p.mensaje}\n\nPlazo legal para responder: ${p.vence}.\nVéala y márquela como respondida en ${urlApp()}/proteccion-datos`;
+  const html = `<p>Llegó una solicitud de un titular de datos personales.</p><p>${datos.map(esc).join("<br>")}</p>
+    <p style="white-space:pre-wrap;background:#f1f5f3;padding:10px;border-radius:8px">${esc(p.mensaje)}</p>
+    <p><b>Plazo legal para responder: ${esc(p.vence)}</b>. Responde al titular a su correo.</p>
+    <p><a href="${urlApp()}/proteccion-datos" style="display:inline-block;background:#FF6F61;color:#0A3B2E;font-weight:bold;padding:10px 18px;border-radius:8px;text-decoration:none">Ver solicitudes</a></p>`;
+  return enviar(p.para, asunto, texto, html);
+}
+
+/** Acuse de recibo al titular que hizo una solicitud sobre sus datos. */
+export async function enviarAcuseSolicitud(p: { para: string; nombre: string; radicado: number; tipo: string; comercio: string | null; vence: string }) {
+  const asunto = `Recibimos tu solicitud sobre tus datos personales (#${p.radicado})`;
+  const quien = p.comercio ? `${p.comercio} y ${NOMBRE_APP}` : NOMBRE_APP;
+  const texto = `Hola ${p.nombre},\n\nRecibimos tu solicitud "${p.tipo}" con el número ${p.radicado}. ${quien} te responderá a este correo a más tardar el ${p.vence}.\n\nSi no hiciste esta solicitud, ignora este mensaje.\n\n${NOMBRE_APP}`;
+  const html = `<p>Hola ${esc(p.nombre)},</p><p>Recibimos tu solicitud <b>${esc(p.tipo)}</b> con el número <b>${p.radicado}</b>.</p>
+    <p>${esc(quien)} te responderá a este correo a más tardar el <b>${esc(p.vence)}</b>.</p>
+    <p style="color:#5b6660;font-size:13px">Si no hiciste esta solicitud, ignora este mensaje.</p>`;
+  return enviar(p.para, asunto, texto, html);
+}

@@ -36,7 +36,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
       recursos={recursos}
       reservas={reservas.map((r) => ({ ...r, createdAt: undefined }))}
       semana={Array.from({ length: 7 }, (_, i) => { const f = sumarDias(lunes, i); return { fecha: f, n: conteo.find((x) => x.fecha === f)?._count ?? 0 }; })}
-      etiquetas={{ recurso: rb.recurso, recursos: rb.recursos, cliente: rb.cliente }}
+      etiquetas={{ recurso: rb.recurso, recursos: rb.recursos, cliente: rb.cliente, salud: rb.salud }}
       abrir={Number(sp.reserva) || undefined}
     />
   );

@@ -8,7 +8,7 @@ import { colorServicio } from "@/lib/rubros";
 type S = { id: number; nombre: string; duracion: number; precio: number; color: number };
 type R = { id: number; nombre: string; servicios: number[] };
 
-export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; diasMaximo: number; diasAbiertos: number[]; servicios: S[]; recursos: R[]; etiquetaRecurso: string }) {
+export function ReservaPublica(p: { slug: string; comercio: string; salud: boolean; moneda: string; hoy: string; diasMaximo: number; diasAbiertos: number[]; servicios: S[]; recursos: R[]; etiquetaRecurso: string }) {
   const router = useRouter();
   const [servicioId, setServicioId] = useState<number | null>(null);
   const [recursoId, setRecursoId] = useState<number>(0);
@@ -36,13 +36,16 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
     iniciar(async () => {
       const r = await reservarPublico(p.slug, {
         servicioId: servicioId!, recursoId: recursoId || null, fecha, inicio: inicio!,
-        cliente: String(f.get("cliente")), telefono: String(f.get("telefono")), email: String(f.get("email") ?? ""), nota: String(f.get("nota") ?? ""), web: String(f.get("web") ?? ""),
+        cliente: String(f.get("cliente")), telefono: String(f.get("telefono")), email: String(f.get("email") ?? ""), nota: String(f.get("nota") ?? ""), acepta: f.get("acepta") === "on", web: String(f.get("web") ?? ""),
       });
       if (r.codigo) router.push(`/r/${p.slug}/reserva/${r.codigo}?nueva=1`);
       else {
         setError(r.error ?? "No se pudo reservar");
-        setInicio(null);
-        horariosPublicos(p.slug, servicioId!, recursoId || null, fecha).then(setLibres);
+        // El formulario sigue visible con el error; solo se suelta la hora si ya no está libre.
+        horariosPublicos(p.slug, servicioId!, recursoId || null, fecha).then((l) => {
+          setLibres(l);
+          setInicio((i) => (i !== null && l.includes(i) ? i : null));
+        });
       }
     });
   }
@@ -102,6 +105,7 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
                 ))}
               </div>
             ) : <p className="rounded-lg bg-white p-3 text-sm">No quedan horarios libres este día. Prueba otro.</p>}
+          {error && inicio === null && <p className="mt-2 text-sm font-medium text-red-600">{error}</p>}
         </section>
       )}
 
@@ -115,7 +119,11 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
               <label className="etiqueta">Celular<input name="telefono" inputMode="tel" autoComplete="tel" className="campo" required /></label>
             </div>
             <label className="etiqueta">Correo (opcional, para recibir la confirmación)<input name="email" type="email" autoComplete="email" className="campo" /></label>
-            <label className="etiqueta">Comentario (opcional)<input name="nota" maxLength={300} className="campo" /></label>
+            <label className="etiqueta">Comentario (opcional)
+              <input name="nota" maxLength={300} className="campo" placeholder={p.salud ? "Ej: primera vez, llego en silla de ruedas" : undefined} />
+              {p.salud && <span className="mt-1 block text-xs font-normal text-slate-500">No escribas síntomas, diagnósticos ni datos de tu salud. Eso lo hablas en la consulta.</span>}
+            </label>
+            <AvisoPrivacidad slug={p.slug} comercio={p.comercio} salud={p.salud} />
             {/* Campo trampa: las personas no lo ven; los robots lo llenan */}
             <input name="web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             {error && <p className="text-sm font-medium text-red-600">{error}</p>}
@@ -123,6 +131,25 @@ export function ReservaPublica(p: { slug: string; moneda: string; hoy: string; d
           </form>
         </section>
       )}
+    </div>
+  );
+}
+
+/** Aviso de privacidad corto y autorización (Ley 1581 de 2012, art. 9 y 12; Decreto 1377 de 2013, art. 14 y 15). */
+function AvisoPrivacidad({ slug, comercio, salud }: { slug: string; comercio: string; salud: boolean }) {
+  const politica = `/privacidad?comercio=${encodeURIComponent(slug)}`;
+  return (
+    <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+      <p>
+        <b>Aviso de privacidad.</b> {comercio} es el responsable de tus datos (nombre, celular y correo) y W Reserve los procesa por su cuenta.
+        Se usan solo para gestionar tu reserva, confirmarla y recordártela. Puedes conocer, actualizar, corregir y pedir que se borren tus datos, o revocar
+        esta autorización, desde <a href={`/datos?comercio=${encodeURIComponent(slug)}`} className="font-bold text-marca underline">solicitudes sobre tus datos</a>.
+        {salud && " Este formulario no pide datos de salud, que son sensibles: no estás obligado a darlos."}
+      </p>
+      <label className="flex items-start gap-2 text-sm text-slate-800">
+        <input type="checkbox" name="acepta" required className="mt-0.5 h-5 w-5 shrink-0 accent-esmeralda" />
+        <span>Autorizo el tratamiento de mis datos personales según la <a href={politica} target="_blank" rel="noopener" className="font-bold text-marca underline">Política de tratamiento de datos</a>.</span>
+      </label>
     </div>
   );
 }

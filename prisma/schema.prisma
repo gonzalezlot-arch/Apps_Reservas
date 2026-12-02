@@ -54,11 +54,16 @@ model Comercio {
   configurado Boolean    @default(false)
   activo      Boolean    @default(true)
   createdAt   DateTime   @default(now())
+  // Aceptación de los Términos para comercios (contrato de transmisión de datos): versión, fecha y quién
+  terminosVersion String?   @db.VarChar(20)
+  terminosFecha   DateTime?
+  terminosUserId  Int?
   usuarios    User[]
   horarios    Horario[]
   servicios   Servicio[]
   recursos    Recurso[]
   reservas    Reserva[]
+  solicitudes SolicitudDatos[]
 }
 
 // Horario de atención por día de la semana (0 = domingo ... 6 = sábado). "24:00" = medianoche.
@@ -150,8 +155,44 @@ model Reserva {
   origen         OrigenReserva @default(WEB)
   // Código secreto del link que recibe el cliente para ver o cancelar su reserva
   codigo         String        @unique @db.VarChar(32)
+  // Prueba de la autorización de tratamiento de datos (Ley 1581): versión de la política y cuándo se aceptó.
+  // Si la reserva la creó el comercio, es su confirmación de que el cliente lo autorizó.
+  autorizacionVersion String?  @db.VarChar(20)
+  autorizacionFecha   DateTime?
+  // true cuando el comercio borró los datos personales a pedido del titular
+  anonimizada    Boolean       @default(false)
   createdAt      DateTime      @default(now())
 
   @@index([comercioId, fecha])
   @@index([recursoId, fecha])
+}
+
+enum TipoSolicitud {
+  CONSULTA
+  ACTUALIZAR
+  SUPRIMIR
+  REVOCAR
+  RECLAMO
+}
+
+// Consultas y reclamos de titulares de datos (habeas data). Plazo: 10 días hábiles consultas, 15 reclamos.
+model SolicitudDatos {
+  id            Int           @id @default(autoincrement())
+  // null si el titular no sabe o no indicó el comercio; la atiende W Reserve
+  comercioId    Int?
+  comercio      Comercio?     @relation(fields: [comercioId], references: [id], onDelete: SetNull)
+  tipo          TipoSolicitud
+  nombre        String        @db.VarChar(120)
+  documento     String?       @db.VarChar(30)
+  telefono      String?       @db.VarChar(40)
+  email         String        @db.VarChar(190)
+  mensaje       String        @db.VarChar(1000)
+  // AAAA-MM-DD hora Bogotá: fecha de recibido y vencimiento legal
+  fecha         String        @db.Char(10)
+  vence         String        @db.Char(10)
+  respondida    Boolean       @default(false)
+  respondidaAt  DateTime?
+  createdAt     DateTime      @default(now())
+
+  @@index([comercioId, respondida])
 }
