@@ -1,9 +1,9 @@
 #!/bin/sh
 # Instalación de W Reserve en el servidor (el mismo EC2 de W Finance). Ejecutar desde /opt/reservas:
-#   sudo sh deploy/instalar-servidor.sh reservas.gltechsolutions.com
+#   sudo sh deploy/instalar-servidor.sh wreserve.gltechsolutions.com
 # Se puede volver a ejecutar sin problema: lo que ya está hecho no se repite.
 set -eu
-DOMINIO="${1:-reservas.gltechsolutions.com}"
+DOMINIO="${1:-wreserve.gltechsolutions.com}"
 DIR=/opt/reservas
 IMG=ghcr.io/gonzalezlot-arch/apps_reservas:latest
 [ "$(id -u)" = 0 ] || { echo "Ejecute con sudo"; exit 1; }
@@ -27,14 +27,19 @@ FLUSH PRIVILEGES;
 SQL
 
   paso "2/6 Configuración (.env)"
-  printf 'Correo del superadministrador (el suyo): '; read -r ADMIN_EMAIL
-  while :; do
+  # Si vienen en variables (instalación desde GitHub), no se pregunta nada.
+  ADMIN_EMAIL="${ADMIN_EMAIL:-}"; ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
+  [ -n "$ADMIN_EMAIL" ] || { [ -t 0 ] || { echo "Falta ADMIN_EMAIL"; exit 1; }; printf 'Correo del superadministrador (el suyo): '; read -r ADMIN_EMAIL; }
+  while [ ${#ADMIN_PASSWORD} -lt 8 ]; do
+    [ -t 0 ] || { echo "Falta ADMIN_PASSWORD (mínimo 8 caracteres)"; exit 1; }
     printf 'Contraseña del superadministrador (mínimo 8, no se muestra): '; stty -echo; read -r ADMIN_PASSWORD; stty echo; echo
-    [ ${#ADMIN_PASSWORD} -ge 8 ] && break; echo "Muy corta."
+    [ ${#ADMIN_PASSWORD} -ge 8 ] || echo "Muy corta."
   done
   # El correo de salida es el mismo de W Finance: si existe su .env, se reutiliza la clave SMTP.
   SMTP_PASS=$(grep -s '^SMTP_PASS=' /opt/wfinance/.env | cut -d= -f2- || true)
-  if [ -z "$SMTP_PASS" ]; then printf 'Clave del correo notificaciones@gltechsolutions.com (no se muestra): '; stty -echo; read -r SMTP_PASS; stty echo; echo; fi
+  if [ -z "$SMTP_PASS" ] && [ -t 0 ]; then printf 'Clave del correo notificaciones@gltechsolutions.com (no se muestra): '; stty -echo; read -r SMTP_PASS; stty echo; echo; fi
+  # Entre comillas simples para que Docker no interprete símbolos como $ en la contraseña.
+  case "$ADMIN_PASSWORD" in *\'*) echo "La contraseña no puede tener comillas simples"; exit 1;; esac
   umask 077
   cat > .env <<ENV
 DATABASE_URL=mysql://reservas:$CLAVE_DB@127.0.0.1:3306/reservas
@@ -42,7 +47,7 @@ SESSION_SECRET=$(openssl rand -hex 32)
 ADMIN_USER=admin
 ADMIN_NAME=Lot
 ADMIN_EMAIL=$ADMIN_EMAIL
-ADMIN_PASSWORD=$ADMIN_PASSWORD
+ADMIN_PASSWORD='$ADMIN_PASSWORD'
 APP_URL=https://$DOMINIO
 SMTP_HOST=mail.gltechsolutions.com
 SMTP_PORT=465
@@ -65,7 +70,7 @@ done
 
 paso "4/6 Nginx para $DOMINIO"
 SITIO=/etc/nginx/sites-available/$DOMINIO
-sed "s/reservas.gltechsolutions.com/$DOMINIO/g" deploy/nginx-reservas.conf > "$SITIO"
+sed "s/wreserve.gltechsolutions.com/$DOMINIO/g" deploy/nginx-reservas.conf > "$SITIO"
 ln -sf "$SITIO" /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
 

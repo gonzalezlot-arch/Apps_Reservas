@@ -1,0 +1,62 @@
+# Ejecuta deploy/servidor/orden.sh en el servidor EC2 por SSH, sin necesitar un PC con la llave.
+# Se dispara al cambiar ese archivo en la rama "servidor", o a mano desde la pestaña Actions.
+# Secretos del repositorio (Settings → Secrets and variables → Actions):
+#   SSH_SERVIDOR    contenido completo de la llave privada (aurum_aws_ed25519)
+#   ADMIN_EMAIL     correo del superadministrador (solo se usa en la primera instalación)
+#   ADMIN_PASSWORD  contraseña del superadministrador (ídem, mínimo 8)
+# El resultado queda en la rama "registro-servidor", archivo ultimo.log (sin secretos).
+name: Servidor
+
+on:
+  push:
+    branches: [servidor]
+    paths: [deploy/servidor/orden.sh]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: servidor
+
+env:
+  HOST: 54.197.91.63
+  USUARIO: ubuntu
+
+jobs:
+  ejecutar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar la orden en el servidor
+        env:
+          SSH_SERVIDOR: ${{ secrets.SSH_SERVIDOR }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          set -o pipefail
+          [ -n "$SSH_SERVIDOR" ] || { echo "Falta el secreto SSH_SERVIDOR" | tee ultimo.log; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_SERVIDOR" | tr -d '\r' > ~/.ssh/llave && chmod 600 ~/.ssh/llave
+          SSH="ssh -i $HOME/.ssh/llave -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 $USUARIO@$HOST"
+          # Copia los archivos de instalación de esta versión del repositorio a /opt/reservas
+          tar -c deploy docker-compose.yml | $SSH 'sudo mkdir -p /opt/reservas && sudo tar -x --no-same-owner -C /opt/reservas' 2>&1 | tee ultimo.log
+          # Las claves viajan por la entrada estándar, no en la línea de comandos.
+          q() { printf '%s' "$1" | sed "s/'/'\\\\''/g"; }
+          {
+            printf "export ADMIN_EMAIL='%s' ADMIN_PASSWORD='%s'\n" "$(q "$ADMIN_EMAIL")" "$(q "$ADMIN_PASSWORD")"
+            cat deploy/servidor/orden.sh
+          } | $SSH 'sudo sh -s' 2>&1 | tee -a ultimo.log
+      - name: Guardar el resultado en la rama registro-servidor
+        if: always()
+        run: |
+          [ -f ultimo.log ] || echo "Sin salida" > ultimo.log
+          printf 'Commit: %s\nFecha: %s\n\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" | cat - ultimo.log > /tmp/ultimo.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          rm -f ultimo.log
+          git fetch origin registro-servidor 2>/dev/null && git checkout -B registro-servidor FETCH_HEAD || git checkout --orphan registro-servidor
+          git rm -rq --cached . 2>/dev/null || true
+          cp /tmp/ultimo.log ultimo.log
+          git add ultimo.log
+          git commit -qm "Registro del servidor $(date -u +%FT%TZ)" && git push -q origin HEAD:registro-servidor
