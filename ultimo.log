@@ -1,0 +1,16 @@
+Commit: 8ef385f4cc31776875dab8ed769156fe389138b0
+Fecha: 2026-12-02T01:04:24Z
+
+Warning: Permanently added '54.197.91.63' (ED25519) to the list of known hosts.
+== Servidor: ip-172-31-21-223 · 2026-12-02 01:04:10 UTC
+               total        used        free      shared  buff/cache   available
+Mem:             908         573          75          13         386         334
+/dev/root        19G   16G  2.3G  88% /
+== Traer la versión publicada (los archivos de instalación ya los copió GitHub)
+ghcr.io/gonzalezlot-arch/apps_reservas:latest
+== Instalar o revisar la instalación
+
+== 1/6 Base de datos MySQL (base y usuario propios, separados de W Finance)
+
+== 2/6 Configuración (.env)
+Falta ADMIN_EMAIL
