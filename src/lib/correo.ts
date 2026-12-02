@@ -11,7 +11,7 @@ function transporte() {
 }
 
 export function urlApp() {
-  return (process.env.APP_URL || "https://reservas.gltechsolutions.com").replace(/\/$/, "");
+  return (process.env.APP_URL || "https://wreserve.gltechsolutions.com").replace(/\/$/, "");
 }
 
 export const NOMBRE_APP = process.env.NOMBRE_APP || "W Reserve";

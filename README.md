@@ -39,9 +39,9 @@ Se empaqueta en una imagen Docker que GitHub compila automáticamente (`ghcr.io/
 ## Instalación en el servidor (el mismo EC2 de W Finance)
 
 La app corre en `127.0.0.1:3030` (W Finance usa el 3020) y Nginx la publica con HTTPS en
-`reservas.gltechsolutions.com` (cambie el subdominio si quiere otro, también en `APP_URL`).
+`wreserve.gltechsolutions.com` (cambie el subdominio si quiere otro, también en `APP_URL`).
 
-1. **DNS:** cree un registro `A` para `reservas.gltechsolutions.com` (o el nombre que elija) con la IP del servidor.
+1. **DNS:** cree un registro `A` para `wreserve.gltechsolutions.com` (o el nombre que elija) con la IP del servidor.
 2. **Unir el PR a `main`:** GitHub compila la imagen. Como el repositorio es privado, el servidor necesita haber hecho
    `docker login ghcr.io -u gonzalezlot-arch` con un token que tenga `read:packages` (si ya lo hizo para W Finance, sirve el mismo).
 3. **Instalar** (un solo bloque; pide su correo, una contraseña para el superadministrador y, si no la encuentra en W Finance, la clave del correo):
@@ -49,10 +49,20 @@ La app corre en `127.0.0.1:3030` (W Finance usa el 3020) y Nginx la publica con 
    sudo mkdir -p /opt/reservas && cd /opt/reservas
    sudo docker pull ghcr.io/gonzalezlot-arch/apps_reservas:latest
    sudo docker run --rm --entrypoint tar ghcr.io/gonzalezlot-arch/apps_reservas:latest -C /app -c deploy docker-compose.yml | sudo tar -x
-   sudo sh deploy/instalar-servidor.sh reservas.gltechsolutions.com
+   sudo sh deploy/instalar-servidor.sh wreserve.gltechsolutions.com
    ```
    El instalador crea la base `reservas` con su propio usuario y una clave aleatoria, escribe el `.env` (permiso 600),
    arranca la app, configura Nginx y HTTPS con Certbot e instala la actualización automática. Se puede volver a ejecutar sin problema.
+
+### Desde GitHub, sin PC (recomendado)
+
+La acción **Servidor** (`.github/workflows/servidor.yml`) entra al servidor por SSH y ejecuta `deploy/servidor/orden.sh`
+(por defecto: instala o revisa la instalación y muestra el estado). Se dispara al cambiar ese archivo en la rama `servidor`
+o a mano desde la pestaña **Actions**. El resultado queda en la rama `registro-servidor` (`ultimo.log`).
+
+Necesita tres secretos del repositorio (Settings → Secrets and variables → Actions):
+`SSH_SERVIDOR` (contenido completo de la llave privada `aurum_aws_ed25519`), `ADMIN_EMAIL` y `ADMIN_PASSWORD`
+(estos dos solo se usan la primera vez, para crear el superadministrador).
 
 Pasos a mano equivalentes: `deploy/crear-base-de-datos.sql`, `.env.example` → `.env`, `docker compose up -d`,
 `deploy/nginx-reservas.conf` + `certbot --nginx -d <dominio>` y `sudo sh deploy/auto/instalar.sh`.
