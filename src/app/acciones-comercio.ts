@@ -55,16 +55,21 @@ export async function configurarComercio(_: Estado, form: FormData): Promise<Est
   if (!contacto.success) return { error: contacto.error.issues[0].message };
   const horario = leerHorario(form);
   if (typeof horario === "string") return { error: horario };
+  let lista: unknown;
+  try { lista = JSON.parse(String(form.get("servicios") ?? "[]")); } catch { lista = null; }
+  const servicios = z.array(servicioSchema.omit({ color: true }).extend({ precio: z.coerce.number().int().min(0).max(1_000_000_000) }))
+    .min(1, "Agrega al menos un servicio").max(50, "Máximo 50 servicios").safeParse(lista);
+  if (!servicios.success) return { error: servicios.error.issues[0].message };
   const r = rubro(tipo);
   const c = await db.comercio.findUniqueOrThrow({ where: { id: s.comercioId }, include: { _count: { select: { servicios: true, recursos: true } } } });
   await guardarHorario(c.id, horario);
-  if (!c._count.servicios) await db.servicio.createMany({ data: r.servicios.map((x, i) => ({ comercioId: c.id, ...x, color: i, orden: i })) });
+  if (!c._count.servicios) await db.servicio.createMany({ data: servicios.data.map((x, i) => ({ comercioId: c.id, ...x, color: i % 8, orden: i })) });
   if (!c._count.recursos) await db.recurso.createMany({ data: r.nombresRecursos.map((nombre, i) => ({ comercioId: c.id, nombre, orden: i })) });
   await db.comercio.update({
     where: { id: c.id },
     data: { ...contacto.data, tipo, intervalo: c.configurado ? c.intervalo : r.intervalo, configurado: true, slug: c.configurado ? c.slug : await slugLibre(contacto.data.nombre, c.id) },
   });
-  redirect("/comercio?listo=1");
+  redirect("/configurar/listo");
 }
 
 /** Datos, horarios y reglas de reserva desde "Mi comercio". */
