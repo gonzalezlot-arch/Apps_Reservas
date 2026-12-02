@@ -5,6 +5,8 @@ import { ahora, aHora, dinero, duracionTexto, fechaLarga } from "@/lib/fechas";
 import { ESTADOS } from "@/lib/estados";
 import { CabeceraPublica, InfoComercio } from "@/components/CabeceraPublica";
 import { CancelarReserva } from "@/components/CancelarReserva";
+import { eventoDe, linkGoogleCalendar } from "@/lib/calendario";
+import { urlApp } from "@/lib/correo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Tu reserva", robots: { index: false } };
@@ -36,6 +38,15 @@ export default async function MiReserva({ params, searchParams }: { params: Prom
             {fila("A nombre de", r.cliente)}
             {fila("Estado", ESTADOS[r.estado])}
           </dl>
+          {r.estado === "CONFIRMADA" && futura && (
+            <div className="mt-5">
+              <p className="text-sm font-bold">Agrégala a tu calendario</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <a href={linkGoogleCalendar(eventoDe(r, r.comercio, urlApp()))} target="_blank" rel="noopener noreferrer" className="btn-sec">Google Calendar</a>
+                <a href={`/r/${slug}/reserva/${r.codigo}/calendario`} className="btn-sec">iPhone u Outlook</a>
+              </div>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap items-start gap-3">
             {r.estado === "CONFIRMADA" && futura && <CancelarReserva codigo={r.codigo} />}
             <Link href={`/r/${slug}`} className="btn-sec">Hacer otra reserva</Link>
