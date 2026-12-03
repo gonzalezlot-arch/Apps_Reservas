@@ -128,8 +128,10 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
         <Resultado estado={estado} />
         <div className="flex flex-wrap gap-2">
           {paso > 0 && <button type="button" className="btn-sec" onClick={() => { setError(""); setPaso(paso - 1); }}>Atrás</button>}
-          {paso < 2 ? <button type="button" className="btn" onClick={siguiente}>Siguiente</button>
-            : <button className="btn-coral" disabled={pendiente}>{pendiente ? "Guardando…" : "Guardar y ver mi link"}</button>}
+          {/* key distinta: si React reutiliza el mismo botón, el clic en "Siguiente" de Horarios
+              lo convierte en submit antes de terminar y guarda sin pasar por Servicios. */}
+          {paso < 2 ? <button key="siguiente" type="button" className="btn" onClick={siguiente}>Siguiente</button>
+            : <button key="guardar" type="submit" className="btn-coral" disabled={pendiente}>{pendiente ? "Guardando…" : "Guardar y ver mi link"}</button>}
         </div>
       </form>
     </div>
