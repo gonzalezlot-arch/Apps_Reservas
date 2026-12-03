@@ -48,6 +48,9 @@ model Comercio {
   moneda      String     @default("$") @db.VarChar(5)
   // Cada cuántos minutos se ofrecen horarios de inicio
   intervalo   Int        @default(15)
+  // "hora": el cliente elige día y hora (barberías, consultorios...).
+  // "dia": el cliente elige solo la fecha; cada recurso toma una reserva por día (producciones, eventos...).
+  modo        String     @default("hora") @db.VarChar(10)
   // Cuántos días hacia adelante pueden reservar los clientes
   diasMaximo  Int        @default(30)
   // false hasta que el administrador completa el asistente; el link público no funciona antes
@@ -81,6 +84,8 @@ model Servicio {
   nombre     String             @db.VarChar(120)
   duracion   Int // minutos
   precio     Int                @default(0)
+  // Información extra que el cliente ve al elegir el servicio (qué incluye, qué traer...)
+  detalles   String?            @db.VarChar(1000)
   color      Int                @default(0)
   orden      Int                @default(0)
   activo     Boolean            @default(true)

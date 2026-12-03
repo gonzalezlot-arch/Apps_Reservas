@@ -47,3 +47,23 @@ export const esHora = (s: unknown): s is string => typeof s === "string" && /^([
 export const duracionTexto = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`);
 
 export const dinero = (v: number, moneda = "$") => `${moneda} ${Math.round(v).toLocaleString("es-CO")}`;
+
+// ---------- Meses (calendario del modo por fecha) ----------
+const MESES_TITULO = MESES.map((m) => m[0].toUpperCase() + m.slice(1));
+/** "2026-12-03" → "2026-12" */
+export const mesDe = (fecha: string) => fecha.slice(0, 7);
+/** "2026-12" + 1 → "2027-01" */
+export function sumarMeses(mes: string, n: number) {
+  const [a, m] = mes.split("-").map(Number);
+  const d = new Date(Date.UTC(a, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+/** Todas las fechas "AAAA-MM-DD" del mes. */
+export function diasDelMes(mes: string) {
+  const [a, m] = mes.split("-").map(Number);
+  const n = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return Array.from({ length: n }, (_, i) => `${mes}-${String(i + 1).padStart(2, "0")}`);
+}
+/** "2026-12" → "Diciembre 2026" */
+export const nombreMes = (mes: string) => `${MESES_TITULO[Number(mes.slice(5, 7)) - 1]} ${mes.slice(0, 4)}`;
+export const esMes = (s: unknown): s is string => typeof s === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);

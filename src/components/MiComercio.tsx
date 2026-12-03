@@ -3,6 +3,7 @@ import { useRef, useState, useTransition } from "react";
 import { useFormAccion } from "@/components/useFormAccion";
 import { guardarDatos, guardarRecurso, guardarServicio, quitarRecurso, quitarServicio } from "@/app/acciones-comercio";
 import { RUBROS, COLORES, colorServicio } from "@/lib/rubros";
+import { MODOS, modoDe, type Modo } from "@/lib/agenda";
 import { EditorHorario, type DiaHorario } from "@/components/EditorHorario";
 import { CamposContacto } from "@/components/CamposContacto";
 import { Resultado } from "@/components/Resultado";
@@ -24,10 +25,29 @@ export function LinkPublico({ url, nuevo, nombre }: { url: string; nuevo: boolea
   );
 }
 
-type Datos = { nombre: string; tipo: string; slug: string; telefono: string | null; whatsapp: string | null; email: string | null; instagram: string | null; direccion: string | null; moneda: string; intervalo: number; diasMaximo: number };
+type Datos = { nombre: string; tipo: string; slug: string; telefono: string | null; whatsapp: string | null; email: string | null; instagram: string | null; direccion: string | null; moneda: string; intervalo: number; diasMaximo: number; modo: string };
+
+/** "¿Cómo reservan tus clientes?": por hora o por fecha. Envía el campo `modo`. */
+export function ElegirModo({ modo, onCambiar }: { modo: Modo; onCambiar: (m: Modo) => void }) {
+  return (
+    <fieldset>
+      <legend className="etiqueta mb-1">¿Cómo reservan tus clientes?</legend>
+      <input type="hidden" name="modo" value={modo} />
+      <div className="grid gap-2 sm:grid-cols-2">
+        {(Object.keys(MODOS) as Modo[]).map((k) => (
+          <button key={k} type="button" onClick={() => onCambiar(k)} aria-pressed={modo === k}
+            className={`rounded-xl border-2 p-3 text-left ${modo === k ? "border-marca-oscuro bg-rosa text-rosa-texto" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+            <b className="block">{MODOS[k].nombre}</b><span className="text-xs opacity-80">{MODOS[k].descripcion}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export function FormDatos({ c, horario, base }: { c: Datos; horario: DiaHorario[]; base: string }) {
   const { estado, onSubmit, pendiente } = useFormAccion(guardarDatos);
+  const [modo, setModo] = useState<Modo>(modoDe(c.modo));
   return (
     <form onSubmit={onSubmit} className="tarjeta space-y-5">
       <div>
@@ -46,10 +66,13 @@ export function FormDatos({ c, horario, base }: { c: Datos; horario: DiaHorario[
       </div>
       <div>
         <h2 className="mb-3 text-lg font-bold">Reglas de reserva</h2>
+        <div className="mb-3"><ElegirModo modo={modo} onCambiar={setModo} /></div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="etiqueta">Ofrecer horarios cada
-            <select name="intervalo" defaultValue={c.intervalo} className="campo">{[5, 10, 15, 20, 30, 60].map((v) => <option key={v} value={v}>{v} minutos</option>)}</select>
-          </label>
+          {modo === "hora" ? (
+            <label className="etiqueta">Ofrecer horarios cada
+              <select name="intervalo" defaultValue={c.intervalo} className="campo">{[5, 10, 15, 20, 30, 60].map((v) => <option key={v} value={v}>{v} minutos</option>)}</select>
+            </label>
+          ) : <input type="hidden" name="intervalo" value={[5, 10, 15, 20, 30, 60].includes(c.intervalo) ? c.intervalo : 30} />}
           <label className="etiqueta">Se puede reservar hasta<span className="flex items-center gap-2"><input name="diasMaximo" type="number" min={1} max={365} defaultValue={c.diasMaximo} className="campo" /><span className="mt-1 whitespace-nowrap font-normal">días antes</span></span></label>
           <label className="etiqueta">Moneda<input name="moneda" defaultValue={c.moneda} maxLength={5} className="campo" /></label>
         </div>
@@ -60,7 +83,7 @@ export function FormDatos({ c, horario, base }: { c: Datos; horario: DiaHorario[
   );
 }
 
-type Servicio = { id: number; nombre: string; duracion: number; precio: number; color: number };
+type Servicio = { id: number; nombre: string; duracion: number; precio: number; color: number; detalles: string | null };
 
 function FilaServicio({ s, onListo }: { s?: Servicio; onListo?: () => void }) {
   const ref = useRef<HTMLFormElement>(null);
@@ -71,18 +94,21 @@ function FilaServicio({ s, onListo }: { s?: Servicio; onListo?: () => void }) {
     return r;
   });
   return (
-    <form ref={ref} onSubmit={onSubmit} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[auto_minmax(0,1fr)_6rem_8rem_auto] sm:items-end">
+    <form ref={ref} onSubmit={onSubmit} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[auto_minmax(0,1fr)_6rem_8rem] sm:items-end">
       {s && <input type="hidden" name="id" value={s.id} />}
       <input type="hidden" name="color" value={color} />
       <button type="button" title="Cambiar color" aria-label="Cambiar color" onClick={() => setColor((color + 1) % COLORES.length)} className="mb-2.5 h-6 w-6 self-end rounded-md" style={{ background: colorServicio(color) }} />
       <label className="etiqueta">Servicio<input name="nombre" defaultValue={s?.nombre} className="campo" required /></label>
       <label className="etiqueta col-start-2 sm:col-start-auto">Minutos<input name="duracion" type="number" min={5} step={5} defaultValue={s?.duracion ?? 30} className="campo" required /></label>
       <label className="etiqueta col-start-2 sm:col-start-auto">Precio<input name="precio" inputMode="numeric" defaultValue={s?.precio ?? ""} className="campo" /></label>
-      <div className="col-start-2 flex gap-2 sm:col-start-auto">
+      <label className="etiqueta col-start-2 min-w-0 sm:order-last sm:col-span-3 sm:col-start-2">Detalles (opcional)
+        <textarea name="detalles" defaultValue={s?.detalles ?? ""} maxLength={1000} rows={2} className="campo" placeholder="Qué incluye, qué debe traer el cliente, tiempos de entrega…" />
+      </label>
+      <div className="col-start-2 flex gap-2 sm:order-last sm:col-span-3 sm:col-start-2">
         <button className="btn-sec" disabled={pendiente}>{s ? "Guardar" : "Agregar"}</button>
         {s && <BotonQuitar id={s.id} accion={quitarServicio} />}
       </div>
-      <div className="col-span-full"><Resultado estado={estado} /></div>
+      <div className="col-span-full sm:order-last"><Resultado estado={estado} /></div>
     </form>
   );
 }
@@ -108,7 +134,7 @@ export function EditorServicios({ servicios }: { servicios: Servicio[] }) {
   return (
     <section className="tarjeta space-y-3">
       <h2 className="text-lg font-bold">Servicios</h2>
-      {servicios.map((s) => <FilaServicio key={s.id + ":" + s.nombre + s.duracion + s.precio + s.color} s={s} />)}
+      {servicios.map((s) => <FilaServicio key={s.id + ":" + s.nombre + s.duracion + s.precio + s.color + (s.detalles ?? "")} s={s} />)}
       <p className="pt-2 text-sm font-bold text-slate-500">Agregar servicio</p>
       <FilaServicio key={"n" + k} onListo={() => setK(k + 1)} />
     </section>

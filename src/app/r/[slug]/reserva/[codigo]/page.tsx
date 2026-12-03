@@ -15,12 +15,13 @@ export const metadata = { title: "Tu reserva", robots: { index: false } };
 export default async function MiReserva({ params, searchParams }: { params: Promise<{ slug: string; codigo: string }>; searchParams: Promise<{ nueva?: string }> }) {
   const { slug, codigo } = await params;
   const { nueva } = await searchParams;
-  const r = await db.reserva.findUnique({ where: { codigo }, include: { comercio: { include: { horarios: { orderBy: { dia: "asc" } } } } } });
+  const r = await db.reserva.findUnique({ where: { codigo }, include: { servicio: { select: { detalles: true } }, comercio: { include: { horarios: { orderBy: { dia: "asc" } } } } } });
   if (!r || r.comercio.slug !== slug) {
     return <main className="flex min-h-screen items-center justify-center p-4"><div className="tarjeta max-w-sm text-center"><h1 className="text-xl font-extrabold">Reserva no encontrada</h1></div></main>;
   }
   const c = { ...r.comercio, tipoNombre: rubro(r.comercio.tipo).nombre };
   const { fecha, minuto } = ahora();
+  const porDia = r.comercio.modo === "dia";
   const futura = r.fecha > fecha || (r.fecha === fecha && r.inicio > minuto);
   const fila = (k: string, v: React.ReactNode) => <><dt className="text-slate-500">{k}</dt><dd className="min-w-0 break-words font-medium">{v}</dd></>;
   return (
@@ -31,8 +32,9 @@ export default async function MiReserva({ params, searchParams }: { params: Prom
           <h2 className="text-3xl font-extrabold tracking-tight">{r.estado === "CANCELADA" ? "Reserva cancelada" : nueva ? "¡Reserva confirmada!" : "Tu reserva"}</h2>
           {r.estado !== "CANCELADA" && nueva && <p className="mt-1">Te esperamos, {r.cliente.split(" ")[0]}. Guarda este link para ver o cancelar tu reserva.</p>}
           <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
-            {fila("Cuándo", `${fechaLarga(r.fecha)}, ${aHora(r.inicio)}`)}
+            {fila("Cuándo", porDia ? fechaLarga(r.fecha) : `${fechaLarga(r.fecha)}, ${aHora(r.inicio)}`)}
             {fila("Servicio", `${r.servicioNombre} · ${duracionTexto(r.duracion)}`)}
+            {r.servicio.detalles && fila("Detalles", <span className="whitespace-pre-line font-normal">{r.servicio.detalles}</span>)}
             {fila(rubro(r.comercio.tipo).recurso, r.recursoNombre)}
             {r.precio > 0 && fila("Precio", dinero(r.precio, r.comercio.moneda))}
             {fila("A nombre de", r.cliente)}

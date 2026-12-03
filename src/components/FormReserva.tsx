@@ -5,7 +5,7 @@ import { horariosAdmin, reservarAdmin } from "@/app/acciones-comercio";
 import { aHora, dinero, duracionTexto } from "@/lib/fechas";
 import { Resultado } from "@/components/Resultado";
 
-export type ServicioUI = { id: number; nombre: string; duracion: number; precio: number; color: number };
+export type ServicioUI = { id: number; nombre: string; duracion: number; precio: number; color: number; detalles?: string | null };
 export type RecursoUI = { id: number; nombre: string; servicios: number[] };
 export type ReservaUI = {
   id: number; recursoId: number; servicioId: number; fecha: string; inicio: number; duracion: number; cliente: string; telefono: string;
@@ -15,7 +15,7 @@ export type ReservaUI = {
 const hace = (r: RecursoUI, s: number) => !r.servicios.length || r.servicios.includes(s);
 
 export function FormReserva(p: {
-  servicios: ServicioUI[]; recursos: RecursoUI[]; moneda: string; etiquetaRecurso: string; etiquetaCliente: string; hoy: string;
+  servicios: ServicioUI[]; recursos: RecursoUI[]; moneda: string; etiquetaRecurso: string; etiquetaCliente: string; hoy: string; porDia?: boolean;
   inicial: { fecha: string; recursoId?: number; inicio?: number }; reserva?: ReservaUI; onListo: () => void;
 }) {
   const r0 = p.reserva;
@@ -42,13 +42,15 @@ export function FormReserva(p: {
       if (!vivo) return;
       const horas = l.map((x) => x.inicio);
       setLibres(horas);
+      // Por fecha: hay como mucho un inicio (la apertura); se elige solo.
+      if (p.porDia) { setInicio(horas[0] ?? null); return; }
       setInicio((i) => {
         if (i !== null && !horas.includes(i)) { setAviso(`${aHora(i)} no está libre para este servicio. Elige otro horario.`); return null; }
         return i;
       });
     });
     return () => { vivo = false; };
-  }, [servicioId, rid, fecha, r0?.id]);
+  }, [servicioId, rid, fecha, r0?.id, p.porDia]);
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
@@ -68,6 +70,11 @@ export function FormReserva(p: {
         </label>
         <label className="etiqueta">Fecha<input type="date" name="fecha" value={fecha} onChange={(e) => { setFecha(e.target.value); setAviso(""); }} className="campo" required /></label>
       </div>
+      {p.porDia ? (
+        <p className={`rounded-lg p-3 text-sm font-medium ${libres === null ? "bg-slate-50 text-slate-500" : libres.length ? "bg-emerald-100" : "bg-rosa text-rosa-texto"}`}>
+          {libres === null ? "Revisando la fecha…" : libres.length ? "Fecha libre" : `Esa fecha no está disponible (ya está reservada o es un día cerrado). Elige otra.`}
+        </p>
+      ) : (
       <div>
         <p className="etiqueta">Horario libre</p>
         {libres === null ? <p className="mt-1 text-sm text-slate-500">Buscando horarios…</p>
@@ -81,13 +88,14 @@ export function FormReserva(p: {
           ) : <p className="mt-1 rounded-lg bg-slate-50 p-3 text-sm">No hay horarios libres ese día para este servicio.</p>}
         {aviso && <p className="mt-1 text-sm text-amber-700">{aviso}</p>}
       </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="etiqueta">{p.etiquetaCliente}<input name="cliente" defaultValue={r0?.cliente} className="campo" autoComplete="off" required /></label>
         <label className="etiqueta">Teléfono<input name="telefono" defaultValue={r0?.telefono} inputMode="tel" className="campo" autoComplete="off" required /></label>
       </div>
       <label className="etiqueta">Nota (opcional)<input name="nota" defaultValue={r0?.nota ?? ""} maxLength={300} className="campo" /></label>
       <Resultado estado={estado} />
-      <button className="btn-coral w-full sm:w-auto" disabled={pendiente || inicio === null}>{pendiente ? "Guardando…" : r0 ? "Guardar nuevo horario" : "Confirmar reserva"}</button>
+      <button className="btn-coral w-full sm:w-auto" disabled={pendiente || inicio === null}>{pendiente ? "Guardando…" : r0 ? (p.porDia ? "Guardar nueva fecha" : "Guardar nuevo horario") : "Confirmar reserva"}</button>
     </form>
   );
 }

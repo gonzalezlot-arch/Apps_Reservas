@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requerirComercio } from "@/lib/auth";
 import { rubro, RUBROS } from "@/lib/rubros";
-import { aSlug } from "@/lib/agenda";
+import { aSlug, esModo } from "@/lib/agenda";
 import { slugLibre } from "@/lib/slug";
 import { aMinutos, esFecha, esHora } from "@/lib/fechas";
 import { cargarComercio, disponibilidad, guardarReserva, ReservaError } from "@/lib/reservas";
@@ -60,6 +60,8 @@ export async function configurarComercio(_: Estado, form: FormData): Promise<Est
   const servicios = z.array(servicioSchema.omit({ color: true }).extend({ precio: z.coerce.number().int().min(0).max(1_000_000_000) }))
     .min(1, "Agrega al menos un servicio").max(50, "Máximo 50 servicios").safeParse(lista);
   if (!servicios.success) return { error: servicios.error.issues[0].message };
+  const modo = String(form.get("modo") ?? "");
+  if (!esModo(modo)) return { error: "Elige cómo reservan tus clientes" };
   const r = rubro(tipo);
   const c = await db.comercio.findUniqueOrThrow({ where: { id: s.comercioId }, include: { _count: { select: { servicios: true, recursos: true } } } });
   await guardarHorario(c.id, horario);
@@ -67,7 +69,7 @@ export async function configurarComercio(_: Estado, form: FormData): Promise<Est
   if (!c._count.recursos) await db.recurso.createMany({ data: r.nombresRecursos.map((nombre, i) => ({ comercioId: c.id, nombre, orden: i })) });
   await db.comercio.update({
     where: { id: c.id },
-    data: { ...contacto.data, tipo, intervalo: c.configurado ? c.intervalo : r.intervalo, configurado: true, slug: c.configurado ? c.slug : await slugLibre(contacto.data.nombre, c.id) },
+    data: { ...contacto.data, tipo, modo, intervalo: c.configurado ? c.intervalo : r.intervalo, configurado: true, slug: c.configurado ? c.slug : await slugLibre(contacto.data.nombre, c.id) },
   });
   redirect("/configurar/listo");
 }
@@ -81,6 +83,8 @@ export async function guardarDatos(_: Estado, form: FormData): Promise<Estado> {
   if (typeof horario === "string") return { error: horario };
   const tipo = String(form.get("tipo") ?? "");
   const intervalo = Number(form.get("intervalo"));
+  const modo = String(form.get("modo") ?? "hora");
+  if (!esModo(modo)) return { error: "Modo de reserva inválido" };
   const diasMaximo = Number(form.get("diasMaximo"));
   const moneda = String(form.get("moneda") ?? "$").trim().slice(0, 5) || "$";
   if (!RUBROS[tipo]) return { error: "Tipo de comercio inválido" };
@@ -90,7 +94,7 @@ export async function guardarDatos(_: Estado, form: FormData): Promise<Estado> {
   const otro = await db.comercio.findUnique({ where: { slug: slugPedido }, select: { id: true } });
   if (otro && otro.id !== s.comercioId) return { error: `El link "${slugPedido}" ya lo usa otro comercio. Prueba con otro.` };
   await guardarHorario(s.comercioId, horario);
-  await db.comercio.update({ where: { id: s.comercioId }, data: { ...contacto.data, tipo, intervalo, diasMaximo, moneda, slug: slugPedido } });
+  await db.comercio.update({ where: { id: s.comercioId }, data: { ...contacto.data, tipo, modo, intervalo, diasMaximo, moneda, slug: slugPedido } });
   revalidatePath("/", "layout");
   return { ok: "Cambios guardados" };
 }
@@ -100,12 +104,14 @@ const servicioSchema = z.object({
   nombre: z.string().trim().min(2, "Escribe el nombre del servicio").max(120),
   duracion: z.coerce.number().int().min(5, "La duración mínima es 5 minutos").max(720, "La duración máxima es 12 horas"),
   precio: z.string().transform((v) => Number(v.replace(/[^\d]/g, "") || 0)).pipe(z.number().int().min(0)),
+  // Información extra para el cliente (qué incluye, qué traer, tiempos de entrega...)
+  detalles: z.string().trim().max(1000, "Los detalles pueden tener hasta 1000 caracteres").optional().transform((v) => v || null),
   color: z.coerce.number().int().min(0).max(7),
 });
 
 export async function guardarServicio(_: Estado, form: FormData): Promise<Estado> {
   const s = await requerirComercio();
-  const r = servicioSchema.safeParse({ nombre: form.get("nombre"), duracion: form.get("duracion"), precio: String(form.get("precio") ?? "0"), color: form.get("color") ?? 0 });
+  const r = servicioSchema.safeParse({ nombre: form.get("nombre"), duracion: form.get("duracion"), precio: String(form.get("precio") ?? "0"), detalles: String(form.get("detalles") ?? ""), color: form.get("color") ?? 0 });
   if (!r.success) return { error: r.error.issues[0].message };
   const id = Number(form.get("id") || 0);
   if (id) await db.servicio.update({ where: { id, comercioId: s.comercioId }, data: r.data });
