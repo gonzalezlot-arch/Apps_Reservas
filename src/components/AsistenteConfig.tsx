@@ -8,8 +8,10 @@ import { EditorHorario, horarioPorDefecto } from "@/components/EditorHorario";
 import { CamposContacto } from "@/components/CamposContacto";
 import { PasosConfig } from "@/components/PasosConfig";
 import { Resultado } from "@/components/Resultado";
+import { ElegirModo } from "@/components/MiComercio";
+import type { Modo } from "@/lib/agenda";
 
-type Serv = { nombre: string; duracion: number; precio: number };
+type Serv = { nombre: string; duracion: number; precio: number; detalles?: string };
 const DURACIONES = [10, 15, 20, 30, 40, 45, 60, 75, 90, 120, 150, 180, 240];
 
 // Asistente por etapas: 1) datos y tipo, 2) horarios, 3) servicios. Al guardar pasa a 4) compartir el link (/configurar/listo).
@@ -17,6 +19,7 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
   const [paso, setPaso] = useState(0);
   const [tipo, setTipo] = useState<string>("");
   const [servicios, setServicios] = useState<Serv[]>([]);
+  const [modo, setModo] = useState<Modo>("hora");
   const [error, setError] = useState("");
   const ref = useRef<HTMLFormElement>(null);
   const { estado, onSubmit, pendiente } = useFormAccion(configurarComercio);
@@ -26,6 +29,8 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
     setTipo(k);
     // Servicios de ejemplo del tipo elegido; se pueden cambiar en la etapa 3.
     setServicios(RUBROS[k].servicios.map((s) => ({ ...s })));
+    // Producciones y eventos se reservan por fecha; el resto, por hora. Se puede cambiar en la etapa 2.
+    setModo(RUBROS[k].modo ?? "hora");
   }
 
   function siguiente() {
@@ -82,8 +87,11 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
         </div>
 
         <div hidden={paso !== 1}>
-          <h2 className="mb-1 text-lg font-bold">Horarios de atención</h2>
-          <p className="mb-3 text-sm text-slate-500">Solo se puede reservar dentro de estos horarios.</p>
+          <div className="mb-5"><ElegirModo modo={modo} onCambiar={setModo} /></div>
+          <h2 className="mb-1 text-lg font-bold">{modo === "dia" ? "Días de trabajo" : "Horarios de atención"}</h2>
+          <p className="mb-3 text-sm text-slate-500">{modo === "dia"
+            ? "Tus clientes solo pueden reservar los días marcados. La hora de apertura es la hora de inicio que verás en tu agenda."
+            : "Solo se puede reservar dentro de estos horarios."}</p>
           {/* key: al cambiar el tipo se proponen los horarios típicos de ese tipo */}
           <EditorHorario key={tipo} valor={r ? horarioPorDefecto(r.horario.dias, r.horario.desde, r.horario.hasta) : horarioPorDefecto([1, 2, 3, 4, 5], "09:00", "18:00")} />
         </div>
@@ -106,6 +114,9 @@ export function AsistenteConfig({ nombre }: { nombre: string }) {
                   <input value={s.precio ? s.precio.toLocaleString("es-CO") : ""} onChange={(e) => cambiar(i, { precio: Number(e.target.value.replace(/\D/g, "") || 0) })} inputMode="numeric" className="campo" placeholder="0" />
                 </label>
                 <button type="button" className="btn-sec self-end" aria-label={`Quitar ${s.nombre || "servicio"}`} onClick={() => setServicios(servicios.filter((_, j) => j !== i))}>Quitar</button>
+                <label className="etiqueta col-span-2 sm:col-span-4">Detalles (opcional)
+                  <textarea value={s.detalles ?? ""} onChange={(e) => cambiar(i, { detalles: e.target.value })} maxLength={1000} rows={2} className="campo" placeholder="Qué incluye, qué debe traer el cliente, tiempos de entrega…" />
+                </label>
               </div>
             ))}
           </div>

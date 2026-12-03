@@ -11,6 +11,7 @@ const FILTROS = { proximas: "Próximas", pasadas: "Pasadas", canceladas: "Cancel
 
 export default async function Reservas({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
   const s = await requerirComercio();
+  const porDia = (await db.comercio.findUnique({ where: { id: s.comercioId }, select: { modo: true } }))?.modo === "dia";
   const sp = await searchParams;
   const f = (sp.f && sp.f in FILTROS ? sp.f : "proximas") as keyof typeof FILTROS;
   const q = (sp.q ?? "").trim().slice(0, 80);
@@ -41,7 +42,7 @@ export default async function Reservas({ searchParams }: { searchParams: Promise
             {rs.map((r) => (
               <li key={r.id}>
                 <Link href={`/?fecha=${r.fecha}&reserva=${r.id}`} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-slate-200 px-1 py-2.5 hover:bg-white">
-                  <b className="text-lg tabular-nums">{aHora(r.inicio)}</b>
+                  <b className="text-lg tabular-nums">{porDia ? <span className="text-sm text-slate-500">Día</span> : aHora(r.inicio)}</b>
                   <span className="min-w-0"><b className="block truncate">{r.cliente}</b><span className="block truncate text-sm text-slate-500">{r.servicioNombre} · {r.recursoNombre} · {r.telefono}</span></span>
                   <span className={`chip ${COLOR_ESTADO[r.estado]}`}>{ESTADOS[r.estado]}</span>
                 </Link>

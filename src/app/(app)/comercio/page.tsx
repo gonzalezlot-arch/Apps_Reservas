@@ -11,7 +11,7 @@ export default async function MiComercio({ searchParams }: { searchParams: Promi
   const c = (await cargarComercio({ id: s.comercioId }))!;
   const { listo } = await searchParams;
   const r = rubro(c.tipo);
-  const servicios = c.servicios.map(({ id, nombre, duracion, precio, color }) => ({ id, nombre, duracion, precio, color }));
+  const servicios = c.servicios.map(({ id, nombre, duracion, precio, color, detalles }) => ({ id, nombre, duracion, precio, color, detalles }));
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold tracking-tight">Mi comercio</h1>

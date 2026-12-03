@@ -147,16 +147,18 @@ export function AgendaDia(p: Props) {
   );
 }
 
-function Detalle({ r, p, onCerrar, onMover }: { r: ReservaUI; p: Props; onCerrar: () => void; onMover: () => void }) {
+type DatosDetalle = { comercio: string; moneda: string; etiquetas: { recurso: string }; porDia?: boolean };
+
+export function Detalle({ r, p, onCerrar, onMover }: { r: ReservaUI; p: DatosDetalle; onCerrar: () => void; onMover: () => void }) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const wa = numeroWhatsApp(r.telefono);
-  const msg = `Hola ${r.cliente}, te recordamos tu reserva en ${p.comercio} el ${fechaLarga(r.fecha).toLowerCase()} a las ${aHora(r.inicio)} (${r.servicioNombre}).`;
+  const msg = `Hola ${r.cliente}, te recordamos tu reserva en ${p.comercio} el ${fechaLarga(r.fecha).toLowerCase()}${p.porDia ? "" : ` a las ${aHora(r.inicio)}`} (${r.servicioNombre}).`;
   const fila = (k: string, v: React.ReactNode) => <><dt className="text-sm text-slate-500">{k}</dt><dd className="min-w-0 break-words font-medium">{v}</dd></>;
   return (
     <Modal titulo={<>{r.cliente} <span className={`chip align-middle ${COLOR_ESTADO[r.estado]}`}>{ESTADOS[r.estado]}</span></>} onCerrar={onCerrar}>
       <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
-        {fila("Cuándo", `${fechaLarga(r.fecha)}, ${aHora(r.inicio)} a ${aHora(r.inicio + r.duracion)}`)}
+        {fila("Cuándo", p.porDia ? fechaLarga(r.fecha) : `${fechaLarga(r.fecha)}, ${aHora(r.inicio)} a ${aHora(r.inicio + r.duracion)}`)}
         {fila("Servicio", `${r.servicioNombre} · ${duracionTexto(r.duracion)}`)}
         {fila(p.etiquetas.recurso, r.recursoNombre)}
         {fila("Precio", dinero(r.precio, p.moneda))}

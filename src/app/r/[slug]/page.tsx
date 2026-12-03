@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cargarComercio } from "@/lib/reservas";
 import { rubro } from "@/lib/rubros";
 import { ahora } from "@/lib/fechas";
+import { modoDe } from "@/lib/agenda";
 import { ReservaPublica } from "@/components/ReservaPublica";
 import { CabeceraPublica, InfoComercio } from "@/components/CabeceraPublica";
 
@@ -34,10 +35,10 @@ export default async function PaginaPublica({ params }: { params: Promise<{ slug
       <CabeceraPublica c={datos} />
       <main className="mx-auto grid max-w-5xl items-start gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div>
-          <h2 className="mb-4 text-2xl font-extrabold tracking-tight">Reserva tu turno</h2>
+          <h2 className="mb-4 text-2xl font-extrabold tracking-tight">{modoDe(c.modo) === "dia" ? "Reserva tu fecha" : "Reserva tu turno"}</h2>
           {c.servicios.length && c.recursos.length ? (
-            <ReservaPublica slug={c.slug} moneda={c.moneda} hoy={ahora().fecha} diasMaximo={c.diasMaximo} diasAbiertos={c.horarios.filter((h) => h.abierto).map((h) => h.dia)}
-              servicios={c.servicios.map(({ id, nombre, duracion, precio, color }) => ({ id, nombre, duracion, precio, color }))}
+            <ReservaPublica slug={c.slug} modo={modoDe(c.modo)} moneda={c.moneda} hoy={ahora().fecha} diasMaximo={c.diasMaximo} diasAbiertos={c.horarios.filter((h) => h.abierto).map((h) => h.dia)}
+              servicios={c.servicios.map(({ id, nombre, duracion, precio, color, detalles }) => ({ id, nombre, duracion, precio, color, detalles }))}
               recursos={c.recursos.map((x) => ({ id: x.id, nombre: x.nombre, servicios: x.servicios.map((y) => y.servicioId) }))} etiquetaRecurso={r.recurso} />
           ) : <p className="tarjeta">Este comercio todavía no tiene servicios disponibles para reservar.</p>}
         </div>

@@ -54,3 +54,28 @@ export function numeroWhatsApp(tel: string | null | undefined) {
   if (d.length === 10 && d.startsWith("3")) return "57" + d;
   return d.length >= 8 ? d : null;
 }
+
+// ---------- Modo de reserva ----------
+/** "hora": el cliente elige día y hora. "dia": elige solo la fecha y cada recurso toma una reserva por día. */
+export type Modo = "hora" | "dia";
+export const MODOS: Record<Modo, { nombre: string; descripcion: string }> = {
+  hora: { nombre: "Por hora", descripcion: "El cliente elige día y hora. Ideal para barberías, peluquerías, consultorios y canchas." },
+  dia: { nombre: "Por fecha", descripcion: "El cliente elige solo la fecha en un calendario. Cada día se puede reservar una vez por cada equipo o profesional. Ideal para producciones, eventos y trabajos de día completo." },
+};
+export const esModo = (m: unknown): m is Modo => m === "hora" || m === "dia";
+export const modoDe = (m: string | null | undefined): Modo => (m === "dia" ? "dia" : "hora");
+
+/** En modo por fecha, cualquier reserva de un recurso lo ocupa todo el día. */
+export function bloquesSegunModo(modo: string, ocupados: Bloque[]): Bloque[] {
+  return modoDe(modo) === "dia" ? ocupados.map((o) => ({ recursoId: o.recursoId, inicio: 0, duracion: 48 * 60 })) : ocupados;
+}
+
+/**
+ * Como horariosLibres, pero en modo por fecha ofrece un solo inicio por día (la hora de apertura)
+ * y solo con los recursos que no tienen ninguna reserva ese día.
+ */
+export function libresSegunModo(modo: string, p: Parameters<typeof horariosLibres>[0]) {
+  if (modoDe(modo) === "hora") return horariosLibres(p);
+  const largo = p.horario.hasta - p.horario.desde;
+  return horariosLibres({ ...p, intervalo: largo, duracion: largo, ocupados: bloquesSegunModo("dia", p.ocupados) });
+}

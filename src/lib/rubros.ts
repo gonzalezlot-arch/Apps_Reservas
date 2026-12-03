@@ -1,6 +1,8 @@
 // Tipos de comercio. Al configurar un comercio se cargan estos servicios, recursos y horarios
 // como punto de partida; el administrador luego los cambia a su medida.
 
+import type { Modo } from "./agenda";
+
 export type Rubro = {
   nombre: string;
   descripcion: string;
@@ -8,9 +10,11 @@ export type Rubro = {
   recursos: string; // plural
   cliente: string; // "Cliente", "Paciente"...
   intervalo: number;
+  // Cómo reservan los clientes; si no se indica, por hora
+  modo?: Modo;
   horario: { desde: string; hasta: string; dias: number[] };
   nombresRecursos: string[];
-  servicios: { nombre: string; duracion: number; precio: number }[];
+  servicios: { nombre: string; duracion: number; precio: number; detalles?: string }[];
 };
 
 export const RUBROS: Record<string, Rubro> = {
@@ -43,6 +47,15 @@ export const RUBROS: Record<string, Rubro> = {
     nombre: "Canchas de fútbol", descripcion: "Alquiler de canchas por hora", recurso: "Cancha", recursos: "Canchas", cliente: "Responsable", intervalo: 60,
     horario: { desde: "08:00", hasta: "23:00", dias: [0, 1, 2, 3, 4, 5, 6] }, nombresRecursos: ["Cancha 1 (fútbol 5)", "Cancha 2 (fútbol 5)", "Cancha 3 (fútbol 8)"],
     servicios: [{ nombre: "Fútbol 5 · 1 hora", duracion: 60, precio: 100000 }, { nombre: "Fútbol 5 · 2 horas", duracion: 120, precio: 190000 }, { nombre: "Fútbol 8 · 1 hora", duracion: 60, precio: 150000 }],
+  },
+  audiovisual: {
+    nombre: "Audiovisual y eventos", descripcion: "Producciones, fotografía y eventos por fecha", recurso: "Equipo", recursos: "Equipos", cliente: "Cliente", intervalo: 60, modo: "dia",
+    horario: { desde: "08:00", hasta: "18:00", dias: [1, 2, 3, 4, 5, 6] }, nombresRecursos: ["Equipo 1"],
+    servicios: [
+      { nombre: "Grabación y edición reel 1 min", duracion: 120, precio: 450000, detalles: "Incluye grabación en locación, edición, música y una ronda de ajustes. Entrega en 5 días hábiles." },
+      { nombre: "Sesión de fotografía", duracion: 180, precio: 600000, detalles: "Hasta 3 horas en una locación. Entrega de 30 fotos editadas." },
+      { nombre: "Cubrimiento de evento", duracion: 480, precio: 1500000, detalles: "Fotografía y video durante el evento. Entrega de video resumen y galería." },
+    ],
   },
   otro: {
     nombre: "Otro comercio", descripcion: "Lo armas a tu medida", recurso: "Profesional", recursos: "Profesionales", cliente: "Cliente", intervalo: 30,

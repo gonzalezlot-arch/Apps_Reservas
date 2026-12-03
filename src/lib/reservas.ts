@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "./db";
-import { horariosLibres, recursosDelServicio, recursoLibre } from "./agenda";
+import { bloquesSegunModo, libresSegunModo, recursosDelServicio, recursoLibre } from "./agenda";
 import { aMinutos, ahora, diaSemana, diasEntre } from "./fechas";
 
 /** Comercio con todo lo necesario para la agenda y las reservas. */
@@ -24,10 +24,10 @@ export function horarioDelDia(c: Pick<ComercioCompleto, "horarios">, fecha: stri
 
 const ACTIVAS = { not: "CANCELADA" as const };
 
-async function ocupados(comercioId: number, fecha: string, excluir?: number, tx: Prisma.TransactionClient = db) {
+async function ocupados(comercioId: number, fecha: string | { gte: string; lte: string }, excluir?: number, tx: Prisma.TransactionClient = db) {
   const r = await tx.reserva.findMany({
     where: { comercioId, fecha, estado: ACTIVAS, ...(excluir ? { NOT: { id: excluir } } : {}) },
-    select: { recursoId: true, inicio: true, duracion: true },
+    select: { recursoId: true, inicio: true, duracion: true, fecha: true },
   });
   return r;
 }
@@ -37,21 +37,39 @@ async function ocupados(comercioId: number, fecha: string, excluir?: number, tx:
  * paraCliente: aplica las reglas de la página pública (no fechas pasadas ni más allá de diasMaximo).
  */
 export async function disponibilidad(c: ComercioCompleto, servicioId: number, recursoId: number | null, fecha: string, opciones: { paraCliente?: boolean; excluir?: number } = {}) {
+  return (await disponibilidadDias(c, servicioId, recursoId, [fecha], opciones)).get(fecha) ?? [];
+}
+
+/**
+ * Lo mismo que disponibilidad para varias fechas con una sola consulta (calendario del modo por fecha).
+ * Devuelve, por fecha, los horarios libres (en modo por fecha, como mucho uno: la hora de apertura).
+ */
+export async function disponibilidadDias(c: ComercioCompleto, servicioId: number, recursoId: number | null, fechas: string[], opciones: { paraCliente?: boolean; excluir?: number } = {}) {
+  const out = new Map<string, { inicio: number; libres: number[] }[]>();
   const s = c.servicios.find((x) => x.id === servicioId);
-  if (!s) return [];
+  if (!s || !fechas.length) return out;
   const { fecha: hoyF, minuto } = ahora();
-  const dias = diasEntre(hoyF, fecha);
-  if (opciones.paraCliente && (dias < 0 || dias > c.diasMaximo)) return [];
+  const validas = fechas.filter((f) => {
+    const dias = diasEntre(hoyF, f);
+    return !opciones.paraCliente || (dias >= 0 && dias <= c.diasMaximo);
+  });
+  if (!validas.length) return out;
   let recursos = recursosDelServicio(c.recursos, s.id);
   if (recursoId) recursos = recursos.filter((r) => r.id === recursoId);
-  return horariosLibres({
-    horario: horarioDelDia(c, fecha),
-    intervalo: c.intervalo,
-    duracion: s.duracion,
-    recursos: recursos.map((r) => r.id),
-    ocupados: await ocupados(c.id, fecha, opciones.excluir),
-    minimo: dias === 0 ? minuto : dias < 0 ? 24 * 60 : -1,
-  });
+  const orden = [...validas].sort();
+  const todas = await ocupados(c.id, orden.length === 1 ? orden[0] : { gte: orden[0], lte: orden[orden.length - 1] }, opciones.excluir);
+  for (const fecha of validas) {
+    const dias = diasEntre(hoyF, fecha);
+    out.set(fecha, libresSegunModo(c.modo, {
+      horario: horarioDelDia(c, fecha),
+      intervalo: c.intervalo,
+      duracion: s.duracion,
+      recursos: recursos.map((r) => r.id),
+      ocupados: todas.filter((o) => o.fecha === fecha),
+      minimo: dias === 0 ? minuto : dias < 0 ? 24 * 60 : -1,
+    }));
+  }
+  return out;
 }
 
 export const nuevoCodigo = () => randomBytes(12).toString("base64url");
@@ -81,7 +99,7 @@ export async function guardarReserva(p: {
   const candidatos = hueco.libres;
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM Recurso WHERE id IN (${Prisma.join(candidatos)}) FOR UPDATE`;
-    const ocup = await ocupados(p.c.id, p.fecha, p.id, tx);
+    const ocup = bloquesSegunModo(p.c.modo, await ocupados(p.c.id, p.fecha, p.id, tx));
     const recursoId = candidatos.find((r) => recursoLibre(r, p.inicio, s.duracion, ocup));
     if (!recursoId) throw new ReservaError("Ese horario se acaba de ocupar. Elige otro.");
     const recurso = p.c.recursos.find((r) => r.id === recursoId)!;
